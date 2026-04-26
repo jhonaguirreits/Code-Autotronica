@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Autotrónica Academy | Integración 12V + Nube</title>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+
+    <style>
+        :root {
+            --bg-dark: #0d1117; --panel-bg: #161b22; --border-color: #30363d;
+            --wokwi-blue: #2f81f7; --text-light: #c9d1d9; --text-muted: #8b949e;
+            --accent: #238636; --accent-hover: #2ea043;
+            --nivel-basico: #3182ce; --nivel-alto: #d69e2e; --nivel-superior: #e53e3e;
+            --error-color: #f85149; --warning-color: #d29922;
+            --glow-primary: 0 0 15px rgba(47, 129, 247, 0.4);
+            --glow-success: 0 0 20px rgba(35, 134, 54, 0.6);
+        }
+
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background-color: var(--bg-dark); color: var(--text-light); margin: 0; display: flex; flex-direction: column; height: 100vh; overflow: hidden;}
+        ::-webkit-scrollbar { width: 8px; } ::-webkit-scrollbar-track { background: var(--bg-dark); } ::-webkit-scrollbar-thumb { background: #484f58; border-radius: 4px; }
+        
+        /* SISTEMA DE PANTALLAS */
+        .screen { display: none; width: 100%; height: 100%; animation: fadeIn 0.4s ease; }
+        .screen.active { display: flex; flex-direction: column; }
+        
+        /* PANTALLA LOGIN */
+        .login-container { margin: auto; background: var(--panel-bg); padding: 40px; border-radius: 12px; border: 1px solid var(--border-color); text-align: center; max-width: 400px; box-shadow: var(--glow-primary); }
+        .login-container h1 { color: var(--wokwi-blue); margin-bottom: 10px; font-size: 1.8rem;}
+        .login-container p { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 25px;}
+        .btn-google { background-color: white; color: #444; display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; padding: 12px; border-radius: 8px; font-weight: bold; cursor: pointer; border: none; font-size: 1rem; transition: 0.3s; }
+        .btn-google:hover { background-color: #f1f1f1; transform: translateY(-2px); }
+        .btn-google img { width: 24px; }
+
+        /* PANTALLA APP */
+        header { padding: 15px 30px; background: var(--panel-bg); border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; }
+        .header-title { font-size: 1.2rem; font-weight: bold; color: var(--wokwi-blue); display: flex; align-items: center; gap: 15px;}
+        .user-badge { background: #21262d; padding: 5px 15px; border-radius: 20px; font-size: 0.85rem; color: var(--text-light); border: 1px solid var(--border-color); display: flex; gap: 15px; align-items: center;}
+        .xp-text { color: var(--warning-color); font-weight: bold; }
+        .btn-logout { background: transparent; color: var(--error-color); border: 1px solid var(--error-color); padding: 4px 10px; border-radius: 4px; cursor: pointer; font-size: 0.75rem; transition: 0.2s;}
+        .btn-logout:hover { background: var(--error-color); color: white;}
+        .week-selector { background: var(--bg-dark); color: white; border: 1px solid var(--border-color); padding: 8px 12px; border-radius: 6px; font-size: 0.95rem; cursor: pointer; outline: none; }
+        .btn-action { background: rgba(47, 129, 247, 0.1); border: 1px solid rgba(47, 129, 247, 0.4); color: var(--wokwi-blue); padding: 6px 12px; border-radius: 4px; cursor: pointer; font-size: 0.85rem; transition: 0.2s; margin-left: 10px; font-weight: bold;}
+        .btn-action:hover { background: var(--wokwi-blue); color: white;}
+        
+        .main-container { display: grid; grid-template-columns: 500px 1fr; gap: 20px; padding: 20px; flex: 1; overflow: hidden; }
+        .left-panel { display: flex; flex-direction: column; gap: 20px; overflow-y: auto; padding-right: 10px; }
+        
+        .card { background: var(--panel-bg); border: 1px solid var(--border-color); border-radius: 8px; padding: 20px; display: flex; flex-direction: column; }
+        h2 { margin-top: 0; color: var(--text-light); font-size: 1.3rem; border-bottom: 1px solid var(--border-color); padding-bottom: 10px; display: flex; justify-content: space-between; align-items: center;}
+        h3 { color: var(--wokwi-blue); font-size: 1.05rem; margin-bottom: 10px; margin-top: 20px;}
+
+        .instruction-box { background: rgba(35, 134, 54, 0.15); border-left: 4px solid var(--accent); padding: 15px; margin: 10px 0; border-radius: 0 6px 6px 0; font-size: 0.95rem; line-height: 1.5;}
+        
+        .materials-grid { display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 10px; }
+        @media (min-width: 1400px) { .materials-grid { grid-template-columns: 1fr 1fr; } }
+        .material-list { background: #0d1117; padding: 10px; border-radius: 6px; border: 1px solid var(--border-color); font-size: 0.85rem; color: var(--text-muted); }
+        .material-list h4 { margin: 0 0 8px 0; color: var(--text-light); font-size: 0.9rem; }
+        .material-list ul { margin: 0; padding-left: 15px; }
+        .material-list.boss-materials { border-color: rgba(229, 62, 62, 0.4); background: rgba(229, 62, 62, 0.05); }
+        .material-list.boss-materials h4 { color: var(--nivel-superior); }
+
+        .paso-paso-list { list-style-type: decimal; margin-top: 5px; padding-left: 20px; font-size: 0.9rem; color: #a5d6ff; line-height: 1.6; }
+        
+        .code-container { position: relative; margin-top: 10px; }
+        .code-block { background: #0d1117; padding: 15px; border-radius: 6px; border: 1px solid var(--border-color); font-family: 'Consolas', monospace; font-size: 0.85rem; color: var(--text-muted); overflow-x: auto; white-space: pre-wrap; margin: 0; }
+        .btn-copy { position: absolute; top: 10px; right: 10px; background: #21262d; border: 1px solid var(--border-color); color: var(--text-light); padding: 5px 10px; border-radius: 6px; cursor: pointer; font-size: 0.8rem; }
+        
+        /* Auto-Grader UI */
+        .reto-container { margin-bottom: 15px; animation: fadeIn 0.4s; }
+        .reto-box { padding: 15px; border-radius: 6px; font-size: 0.95rem; line-height: 1.5; background: #0d1117; border-left: 5px solid; }
+        .reto-basico { border-left-color: var(--nivel-basico); } .reto-alto { border-left-color: var(--nivel-alto); } .reto-superior { border-left-color: var(--nivel-superior); }
+        .reto-titulo { font-weight: bold; margin-bottom: 8px; }
+        
+        .evaluator-box { background: #21262d; padding: 15px; border-radius: 0 0 6px 6px; border: 1px solid var(--border-color); border-top: none; }
+        
+        .eval-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 0.85rem; color: var(--text-muted); font-weight: bold;}
+        .vidas-display { letter-spacing: 2px; font-size: 1.1rem; }
+
+        .code-input { width: 100%; height: 120px; background: #0d1117; color: var(--text-light); border: 1px solid #30363d; border-radius: 4px; padding: 10px; font-family: monospace; font-size: 0.85rem; resize: vertical; box-sizing: border-box; outline: none;}
+        .code-input:focus { border-color: var(--wokwi-blue); }
+        
+        .btn-verify { background: var(--accent); color: white; border: none; padding: 8px 15px; border-radius: 4px; cursor: pointer; font-weight: bold; margin-top: 10px; width: 100%; transition: 0.2s;}
+        .btn-verify:hover { background: var(--accent-hover); }
+        .btn-verify:disabled { background: #484f58; cursor: not-allowed; color: #8b949e;}
+        
+        .feedback { margin-top: 10px; font-size: 0.85rem; font-weight: bold; display: none; padding: 15px; border-radius: 4px; line-height: 1.5;}
+        .feedback.error { background: rgba(248, 81, 73, 0.1); color: var(--error-color); border: 1px solid rgba(248, 81, 73, 0.4); display: block;}
+        .feedback.success { background: rgba(35, 134, 54, 0.1); color: var(--accent); border: 1px solid rgba(35, 134, 54, 0.4); display: block;}
+        .feedback.loading { background: rgba(47, 129, 247, 0.1); color: var(--wokwi-blue); border: 1px solid rgba(47, 129, 247, 0.4); display: block;}
+        
+        .msg-pedagogico { display: block; margin-top: 8px; font-style: italic; opacity: 0.9; font-weight: normal; }
+        .safety-warning { color: var(--warning-color); font-weight: bold; font-size: 0.85rem; margin-top: 10px; border-top: 1px dashed var(--border-color); padding-top: 10px;}
+
+        .completed-badge { display: flex; align-items: center; justify-content: center; background: rgba(35, 134, 54, 0.1); color: var(--accent); padding: 10px; border-radius: 0 0 6px 6px; font-weight: bold; border: 1px solid var(--border-color); border-top: none;}
+
+        .btn-reset { background: rgba(248, 81, 73, 0.1); border: 1px solid rgba(248, 81, 73, 0.4); color: var(--error-color); padding: 5px 10px; border-radius: 4px; cursor: pointer; font-size: 0.8rem; transition: 0.2s;}
+        .btn-reset:hover { background: var(--error-color); color: white;}
+
+        .wokwi-container { border-radius: 8px; border: 1px solid var(--border-color); overflow: hidden; background: #1e1e1e; }
+        iframe { width: 100%; height: 100%; border: none; }
+        
+        .toast { position: fixed; top: 20px; right: 20px; background: var(--accent); color: white; padding: 15px; border-radius: 8px; display: none; font-weight: bold; z-index: 1000; box-shadow: var(--glow-success); animation: fadeIn 0.3s;}
+
+        .unlock-anim { animation: highlightUnlock 1.5s ease-out forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes highlightUnlock { 0% { box-shadow: 0 0 15px var(--nivel-superior); transform: scale(0.98); } 100% { box-shadow: none; transform: scale(1); } }
+    </style>
+</head>
+<body>
+
+    <div id="toast-msg" class="toast">✅ ECU Sincronizada con la nube</div>
+
+    <div id="screen-login" class="screen active">
+        <div class="login-container">
+            <h1>Autotrónica Academy</h1>
+            <p>Diagnóstico e Integración 12V.<br>Tu progreso guardado en la red institucional.</p>
+            <button onclick="loginConGoogle()" class="btn-google">
+                <img src="https://developers.google.com/identity/images/g-logo.png" alt="Google">
+                Iniciar sesión con Google
+            </button>
+            <div id="loading-login" style="display: none; margin-top: 15px; color: var(--warning-color); font-size: 0.9rem;">
+                ⏳ Conectando con los servidores...
+            </div>
+        </div>
+    </div>
+
+    <div id="screen-app" class="screen">
+        <header>
+            <div class="header-title">
+                Taller de Autotrónica
+                <div class="user-badge">
+                    <span id="ui-name">Técnico</span>
+                    <span class="xp-text"><span id="ui-score">0</span> XP</span>
+                    <button class="btn-logout" onclick="logout()">Salir</button>
+                </div>
+            </div>
+            
+            <div style="display: flex; gap: 15px; align-items: center;">
+                <button id="btn-cert" onclick="generatePDF()" class="btn-action" style="margin: 0;">📄 Certificado de Taller</button>
+                <select class="week-selector" id="week-select" onchange="loadWeek()">
+                    <option value="1">Semana 1: Luces de Posición (Faros 12V)</option>
+                    <option value="2">Semana 2: Direccionales Reales</option>
+                    <option value="3">Semana 3: Microswitch y Luz de Cabina</option>
+                    <option value="4">Semana 4: Dimmer y Tiras LED 12V</option>
+                    <option value="5">Semana 5: Activación de Claxon Físico</option>
+                    <option value="6">Semana 6: Radar y Luz de Reversa</option>
+                    <option value="7">Semana 7: Motor de Limpiaparabrisas (Relé)</option>
+                    <option value="8">Semana 8: Electroventilador de Radiador</option>
+                    <option value="9">Semana 9: Testigos Físicos y LCD</option>
+                    <option value="10">SEMANA 10: ECU (Integración Total)</option>
+                </select>
+            </div>
+        </header>
+
+        <div class="main-container">
+            <div class="left-panel">
+                
+                <div class="card">
+                    <h2 id="w-title">Misión</h2>
+                    <h3>🎯 Diagnóstico y Reparación</h3><div id="w-challenge" class="instruction-box"></div>
+                    
+                    <h3>📦 Materiales Requeridos</h3>
+                    <div class="materials-grid">
+                        <div class="material-list">
+                            <h4>Simulador 5V (Nivel Básico / Alto)</h4>
+                            <ul id="w-comp-sim"></ul>
+                        </div>
+                        <div class="material-list boss-materials" id="box-materials-real" style="display:none;">
+                            <h4>🔓 Taller Real 12V (Nivel Superior)</h4>
+                            <ul id="w-comp-real"></ul>
+                        </div>
+                    </div>
+
+                    <h3>🔌 Conexión Paso a Paso</h3>
+                    <div id="box-pasos-sim">
+                        <h4 style="color: var(--nivel-basico); margin-bottom: 5px; margin-top: 10px;">🔧 Fase 1: Simulación Virtual</h4>
+                        <ol id="w-steps-sim" class="paso-paso-list"></ol>
+                    </div>
+                    <div id="box-pasos-real" style="display:none; margin-top: 15px; border-left: 3px solid var(--nivel-superior); padding-left: 10px; background: rgba(229, 62, 62, 0.05); border-radius: 0 6px 6px 0; padding: 10px;">
+                        <h4 style="color: var(--nivel-superior); margin: 0 0 5px 0;">⚠️ Fase 2: Hardware Físico 12V (Desbloqueada)</h4>
+                        <ol id="w-steps-real" class="paso-paso-list"></ol>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2>💻 Código de la ECU (Base)</h2>
+                    <div class="code-container">
+                        <button class="btn-copy" onclick="copyCode()" id="btnCopy">📋 Copiar</button>
+                        <div class="code-block" id="w-code"></div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2>
+                        🚀 Órdenes de Trabajo 
+                        <button class="btn-reset" onclick="resetProgress()">Reiniciar Progreso</button>
+                    </h2>
+                    <div style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 15px;">
+                        Cuentas con <strong>3 vidas (intentos de flasheo)</strong> por reto.
+                    </div>
+
+                    <div id="r-container-basico" class="reto-container">
+                        <div class="reto-box reto-basico"><div class="reto-titulo" style="color:var(--nivel-basico)">🔵 Mantenimiento Básico (+50 XP)</div><div id="r-desc-basico"></div></div>
+                        <div id="eval-basico" class="evaluator-box">
+                            <div class="eval-header"><span>Escáner OBD2 (Evaluador)</span> <span id="vidas-basico" class="vidas-display">⚡⚡⚡</span></div>
+                            <textarea id="input-basico" class="code-input" placeholder="Pega el código modificado de la ECU aquí..."></textarea>
+                            <button id="btn-basico" class="btn-verify" onclick="verifyCode('basico')">Flashear ECU</button>
+                            <div id="feedback-basico" class="feedback"></div>
+                        </div>
+                        <div id="done-basico" class="completed-badge" style="display:none;">✅ ¡Simulación Exitosa!</div>
+                    </div>
+
+                    <div id="r-container-alto" class="reto-container" style="display:none;">
+                        <div class="reto-box reto-alto"><div class="reto-titulo" style="color:var(--nivel-alto)">🟠 Modificación Avanzada (+100 XP)</div><div id="r-desc-alto"></div></div>
+                        <div id="eval-alto" class="evaluator-box">
+                            <div class="eval-header"><span>Escáner OBD2 (Evaluador)</span> <span id="vidas-alto" class="vidas-display">⚡⚡⚡</span></div>
+                            <textarea id="input-alto" class="code-input" placeholder="Pega el código modificado de la ECU aquí..."></textarea>
+                            <button id="btn-alto" class="btn-verify" onclick="verifyCode('alto')">Flashear ECU</button>
+                            <div id="feedback-alto" class="feedback"></div>
+                        </div>
+                        <div id="done-alto" class="completed-badge" style="display:none;">✅ ¡Lógica Perfeccionada!</div>
+                    </div>
+
+                    <div id="r-container-superior" class="reto-container" style="display:none;">
+                        <div class="reto-box reto-superior">
+                            <div class="reto-titulo" style="color:var(--nivel-superior)">🔴 Integración 12V Real (+200 XP)</div>
+                            <div id="r-desc-superior"></div>
+                            <div class="safety-warning">⚠️ ATENCIÓN: Sigue las instrucciones del bloque "Taller Real 12V" que se acaba de desbloquear arriba. Usa SIEMPRE el Módulo Relé o MOSFET como puente para la batería del vehículo.</div>
+                        </div>
+                        <div id="eval-superior" class="evaluator-box">
+                            <div class="eval-header"><span>Certificación de Taller</span> <span id="vidas-superior" class="vidas-display">⚡⚡⚡</span></div>
+                            <textarea id="input-superior" class="code-input" placeholder="Verifica la lógica final antes de encender el hardware real..."></textarea>
+                            <button id="btn-superior" class="btn-verify" onclick="verifyCode('superior')">Verificar y Activar Hardware 12V</button>
+                            <div id="feedback-superior" class="feedback"></div>
+                        </div>
+                        <div id="done-superior" class="completed-badge" style="display:none;">🏆 ¡VEHÍCULO CERTIFICADO A 12V!</div>
+                    </div>
+                    
+                    <div id="msg-victoria" style="text-align: center; color: var(--accent); font-weight: bold; margin-top: 15px; display: none; font-size: 1.1rem;">
+                        🚀 ¡Felicidades Técnico! El sistema eléctrico funciona a la perfección. Selecciona otra semana.
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="wokwi-container">
+                <iframe src="https://wokwi.com/projects/new/arduino-uno?embed=1" title="Simulador Wokwi"></iframe>
+            </div>
+        </div>
+    </div>
+
+<script>
+    /* ========================================================================= */
+    /* 1. SISTEMA DE AUDIO SEGURO                                                */
+    /* ========================================================================= */
+    let audioCtx;
+    function initAudio() { try { if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e){} }
+    function playSound(type) {
+        try {
+            if(!audioCtx) return;
+            if(audioCtx.state === 'suspended') audioCtx.resume();
+            const osc = audioCtx.createOscillator(); const gainNode = audioCtx.createGain();
+            osc.connect(gainNode); gainNode.connect(audioCtx.destination);
+            if (type === 'success') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(523.25, audioCtx.currentTime); 
+                osc.frequency.setValueAtTime(659.25, audioCtx.currentTime + 0.1); 
+                osc.frequency.setValueAtTime(783.99, audioCtx.currentTime + 0.2); 
+                osc.frequency.setValueAtTime(1046.50, audioCtx.currentTime + 0.3); 
+                gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.5);
+                osc.start(audioCtx.currentTime); osc.stop(audioCtx.currentTime + 0.5);
+            } else if (type === 'error') {
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(300, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(150, audioCtx.currentTime + 0.3);
+                gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+                osc.start(audioCtx.currentTime); osc.stop(audioCtx.currentTime + 0.3);
+            }
+        } catch(e) {}
+    }
+
+    /* ========================================================================= */
+    /* 2. CONFIGURACIÓN EXACTA DE FIREBASE                                       */
+    /* ========================================================================= */
+    const firebaseConfig = {
+        apiKey: "AIzaSyDNBy-QKS5eNSinEI5ROOhR94YGKvbA0cg",
+        authDomain: "codequestpro-78796.firebaseapp.com",
+        projectId: "codequestpro-78796",
+        storageBucket: "codequestpro-78796.firebasestorage.app",
+        messagingSenderId: "383335669814",
+        appId: "1:383335669814:web:70d1fd4e04b77aca63f897"
+    };
+    if (!firebase.apps.length) { firebase.initializeApp(firebaseConfig); }
+    const auth = firebase.auth(); const firestore = firebase.firestore();
+
+    /* ========================================================================= */
+    /* 3. LÓGICA DE USUARIOS Y NUBE                                              */
+    /* ========================================================================= */
+    let user = null;
+    let currentLvlIndex = 0; 
+    let currentLives = 3;
+    const levels = ['basico', 'alto', 'superior'];
+
+    function loginConGoogle() {
+        initAudio();
+        document.getElementById('loading-login').style.display = 'block';
+        const provider = new firebase.auth.GoogleAuthProvider();
+        auth.signInWithPopup(provider).then((result) => {
+            cargarDatosDeLaNube(result.user);
+        }).catch((error) => {
+            document.getElementById('loading-login').style.display = 'none';
+            alert("❌ Error al iniciar sesión. Asegúrate de estar en GitHub Pages.");
+        });
+    }
+
+    function cargarDatosDeLaNube(googleUser) {
+        if (!googleUser || !googleUser.email) return;
+
+        // 🛡️ FILTRO DE CORREO INSTITUCIONAL ITS PEREIRA
+        if (!googleUser.email.endsWith("@itspereira.edu.co")) {
+            alert("⛔ ACCESO DENEGADO.\n\nSolo puedes ingresar a Autotrónica Academy utilizando tu correo institucional (@itspereira.edu.co).");
+            logout(); 
+            return; 
+        }
+
+        firestore.collection("estudiantes_autotronica").doc(googleUser.email).get().then((doc) => {
+            if (doc.exists) {
+                user = doc.data();
+                if(!user.progress) user.progress = {};
+                bienvenidaUsuario();
+            } else {
+                let gradoEstudiante = prompt("¡Bienvenido al Taller de Autotrónica! Ingresa tu curso (Ej: 1001, 1002):");
+                user = {
+                    email: googleUser.email,
+                    nombres: googleUser.displayName || "Técnico",
+                    grado: gradoEstudiante || "N/A",
+                    score: 0,
+                    progress: {} 
+                };
+                guardarProgresoEnLaNube();
+                bienvenidaUsuario();
+            }
+        }).catch((error) => {
+            alert("❌ ERROR DE FIREBASE:\n\n" + error.message);
+            document.getElementById('loading-login').style.display = 'none';
+        });
+    }
+
+    function bienvenidaUsuario() {
+        document.getElementById('screen-login').classList.remove('active');
+        document.getElementById('screen-app').classList.add('active');
+        playSound('success');
+        
+        document.getElementById('ui-name').innerText = user.nombres;
+        document.getElementById('ui-score').innerText = user.score;
+        
+        loadWeek(); 
+    }
+
+    function guardarProgresoEnLaNube(mostrarToast = false) {
+        if(user && user.email) {
+            firestore.collection("estudiantes_autotronica").doc(user.email).set(user)
+            .then(() => {
+                if(mostrarToast) {
+                    const t = document.getElementById('toast-msg');
+                    t.style.display = 'block'; setTimeout(() => t.style.display = 'none', 3000);
+                }
+            })
+            .catch(e => console.error(e));
+        }
+    }
+
+    function logout() { 
+        auth.signOut().then(() => {
+            user = null; 
+            document.getElementById('screen-app').classList.remove('active');
+            document.getElementById('screen-login').classList.add('active');
+        });
+    }
+
+    /* ========================================================================= */
+    /* 4. BASE DE DATOS DE RETOS AUTOTRÓNICA                                     */
+    /* ========================================================================= */
+    const mensajesExito = [
+        "¡Excelente diagnóstico! Has puenteado las señales de control correctamente.",
+        "¡Felicidades! La ECU está enviando la señal perfecta al módulo.",
+        "¡Muy bien! Acabas de entender cómo una computadora de 5V puede controlar sistemas pesados.",
+        "¡Brillante! El código está listo para su uso."
+    ];
+
+    const mensajesFallo = [
+        "¡Alto ahí! Revisa tu diagrama mental.",
+        "El código tiene una falla de ruteo. ¿Verificaste los pines?",
+        "Pista técnica: Revisa bien tu sintaxis y la estructura del loop.",
+        "¡Sigue intentándolo! En el taller físico los errores cuestan dinero, por eso simulamos primero."
+    ];
+
+    const weeks = {
+        1: {
+            title: "Luces de Posición (Faros)",
+            challenge: "Aprende a encender una luz desde la ECU. Primero en simulación y luego controlando una Farola Real de 12V.",
+            simMaterials: ["Arduino UNO", "Protoboard", "LED", "Resistor 220Ω"],
+            realMaterials: ["Módulo Relé (1 Canal)", "Batería 12V", "Farola Automotriz", "Cables Caimán"],
+            pasoSim: [
+                "Conecta GND de Arduino a la línea azul de la protoboard.",
+                "Conecta el PIN 13 al ánodo (pata larga) del LED.",
+                "Conecta el cátodo del LED a la resistencia y de ahí a GND."
+            ],
+            pasoReal: [
+                "Conecta el PIN 13 al pin 'IN' del Módulo Relé.",
+                "Conecta VCC y GND del Relé al Arduino (5V y GND).",
+                "Corta el cable positivo de la Farola 12V. Un extremo va a la Batería (+), el otro al contacto 'NO' (Normalmente Abierto) del Relé.",
+                "Cierra el circuito conectando 'COM' (Común) del Relé a la Batería (+) y el negativo de la Farola a la Batería (-)."
+            ],
+            code: `void setup() {\n  pinMode(13, OUTPUT); // Pin de control del Relé/LED\n}\nvoid loop() {\n  digitalWrite(13, HIGH); // Activa el relé (Cierra el paso de 12V)\n  delay(2000);\n  digitalWrite(13, LOW);  // Desactiva el relé\n  delay(2000);\n}`,
+            retos: {
+                basico: { desc: "Agrega el Faro Izquierdo (LED en PIN 12) en simulación.", match: ["12,OUTPUT", "digitalWrite(12,HIGH)"] },
+                alto: { desc: "Alterna los faros. Cuando el 13 prenda, el 12 se apaga.", match: ["13,HIGH", "12,LOW"] },
+                superior: { desc: "Implementa el código final para el hardware físico: Haz que la Farola Real de 12V dé un 'destello alto' de 100ms (aviso de luces) y luego se apague 3 segundos.", match: ["delay(100)", "delay(3000)"] }
+            }
+        },
+        2: {
+            title: "Direccionales Reales",
+            challenge: "Crea el ritmo de las direccionales. Usaremos 2 canales de relé para luces independientes.",
+            simMaterials: ["Arduino UNO", "2x LEDs", "2x Resistencias 220Ω"],
+            realMaterials: ["Módulo Relé (2 Canales)", "2x Bombillos Direccionales 12V", "Batería 12V", "Cables"],
+            pasoSim: [
+                "Cablea el PIN 2 al LED Izquierdo y el PIN 3 al Derecho."
+            ],
+            pasoReal: [
+                "Conecta el PIN 2 al 'IN1' del Módulo Relé doble, y el PIN 3 al 'IN2'.",
+                "Lleva el positivo (+) de la Batería 12V a los contactos COM1 y COM2 del Relé usando un puente.",
+                "Conecta NO1 al bombillo direccional izquierdo, y NO2 al derecho.",
+                "Conecta los negativos de ambos bombillos al negativo (-) de la batería 12V."
+            ],
+            code: `int izq = 2, der = 3;\nvoid setup() {\n  pinMode(izq, OUTPUT);\n  pinMode(der, OUTPUT);\n}\nvoid loop() {\n  digitalWrite(izq, HIGH);\n  delay(1000);\n  digitalWrite(izq, LOW);\n}`,
+            retos: {
+                basico: { desc: "Cambia el ritmo de parpadeo a estándar automotriz: 500ms.", match: ["delay(500)"] },
+                alto: { desc: "Haz que funcione el direccional derecho (PIN 3) en lugar del izquierdo.", match: ["digitalWrite(der,HIGH)"] },
+                superior: { desc: "Botón de Pánico (Luces Estacionarias): Haz que ambos relés (IN1 e IN2) se activen y desactiven AL MISMO TIEMPO simulando el hazard físico de 12V.", match: ["digitalWrite(izq,HIGH)", "digitalWrite(der,HIGH)"] }
+            }
+        },
+        3: {
+            title: "Microswitch y Luz de Cabina",
+            challenge: "Integra interruptores físicos robustos (Microswitches) para detectar apertura de puertas.",
+            simMaterials: ["Arduino UNO", "Pulsador miniatura", "LED"],
+            realMaterials: ["Microswitch Automotriz", "Módulo Relé", "Plafón LED 12V"],
+            pasoSim: [
+                "Conecta el Pulsador miniatura al PIN 7 (usa INPUT_PULLUP) y a GND.",
+                "Conecta el LED al PIN 8 simulando la luz."
+            ],
+            pasoReal: [
+                "Conecta el terminal COM del Microswitch al PIN 7 del Arduino.",
+                "Conecta el terminal NO del Microswitch al GND del Arduino.",
+                "Conecta el PIN 8 al 'IN' del Relé.",
+                "Pasa la corriente de 12V por el Relé (COM a NO) hacia el Plafón de techo 12V."
+            ],
+            code: `void setup() { pinMode(8, OUTPUT); pinMode(7, INPUT_PULLUP); }\nvoid loop() {\n  // LOW = Puerta Abierta (Switch cerrado a masa)\n  if(digitalRead(7) == LOW) { \n    digitalWrite(8, HIGH); \n  } else { \n    digitalWrite(8, LOW); \n  }\n}`,
+            retos: {
+                basico: { desc: "Invierte la lógica: Haz que la luz (8) se APAGUE cuando abres la puerta (cuando es LOW).", match: ["digitalWrite(8,LOW)"] },
+                alto: { desc: "Testigo de tablero: Agrega un LED en PIN 9 que se encienda si la puerta está abierta.", match: ["9,OUTPUT", "digitalWrite(9,HIGH)"] },
+                superior: { desc: "Alarma de Puerta Abierta 12V: Si la puerta queda abierta, haz que el relé parpadee la luz de cabina real repetidamente.", match: ["delay("] }
+            }
+        },
+        4: {
+            title: "Dimmer y Tiras LED 12V",
+            challenge: "Los Relés NO pueden hacer 'Dimmer' (PWM) porque son mecánicos. Aprenderemos a usar Transistores MOSFET.",
+            simMaterials: ["Arduino UNO", "Potenciómetro", "LED en PIN PWM"],
+            realMaterials: ["Transistor MOSFET (IRLZ44N o TIP120)", "Tira LED Automotriz 12V", "Potenciómetro Real"],
+            pasoSim: [
+                "Conecta el centro del potenciómetro al pin A0 del Arduino.",
+                "Conecta un LED al PIN 3 (~PWM) para simular la luz del tablero."
+            ],
+            pasoReal: [
+                "Conecta el PIN 3 (PWM) del Arduino a la pata 'Gate' (G) del MOSFET.",
+                "Conecta la pata 'Source' (S) del MOSFET al GND de la batería 12V Y al GND de Arduino (Unir masas).",
+                "Conecta el negativo de la Tira LED 12V a la pata 'Drain' (D) del MOSFET.",
+                "Conecta el positivo de la Tira LED directo al positivo (+) de la batería 12V."
+            ],
+            code: `void setup() { pinMode(3, OUTPUT); }\nvoid loop() {\n  int perilla = analogRead(A0);\n  int luz = map(perilla, 0, 1023, 0, 255);\n  analogWrite(3, luz);\n}`,
+            retos: {
+                basico: { desc: "Cambia el mapeo para que la luz del tablero nunca pase de la mitad del brillo (128 en PWM).", match: ["map(perilla,0,1023,0,128)"] },
+                alto: { desc: "Si la lectura es menor a 100, obliga a que se apague completamente (luz = 0) usando un IF.", match: ["<100", "=0"] },
+                superior: { desc: "Control Dual 12V: Aplica PWM a dos circuitos reales. Agrega el PIN 5 (salida) mapeado igual que el 3 para atenuar dos tiras LED simultáneas.", match: ["5,OUTPUT", "analogWrite(5,luz)"] }
+            }
+        },
+        5: {
+            title: "Activación de Claxon Físico",
+            challenge: "Los cláxones automotrices consumen mucha corriente. El uso de Relés es obligatorio.",
+            simMaterials: ["Arduino UNO", "Buzzer 5V", "Pulsador miniatura"],
+            realMaterials: ["Microswitch (Botón de volante)", "Módulo Relé (Soporta 10A-30A)", "Claxon/Bocina Caracol 12V"],
+            pasoSim: [
+                "Cablea el Pulsador miniatura al PIN 7 (con GND).",
+                "Conecta un Buzzer de 5V al PIN 9."
+            ],
+            pasoReal: [
+                "Sustituye el pulsador por el Microswitch del volante al PIN 7.",
+                "Conecta el PIN 9 al 'IN' del Módulo Relé.",
+                "Pasa el positivo de 12V (directo de batería gruesa) al 'COM' del Relé.",
+                "Saca el cable del 'NO' hacia el terminal positivo del Claxon real.",
+                "Conecta el chasis (negativo) del Claxon a la masa de la batería 12V."
+            ],
+            code: `void setup() { pinMode(9, OUTPUT); pinMode(7, INPUT_PULLUP); }\nvoid loop() {\n  if(digitalRead(7) == LOW) {\n    digitalWrite(9, HIGH); \n  } else {\n    digitalWrite(9, LOW);\n  }\n}`,
+            retos: {
+                basico: { desc: "Haz que al presionar el claxon suene de forma intermitente (con delays de 100ms) dentro del IF.", match: ["delay(100)", "LOW"] },
+                alto: { desc: "Agrega un testigo en tablero (LED PIN 13) que encienda cuando el claxon esté activo.", match: ["13,OUTPUT", "digitalWrite(13,HIGH)"] },
+                superior: { desc: "Alarma de Seguridad Física: Modifica el código para que, sin importar el botón, el Relé del Claxon (PIN 9) suene repetidamente como sirena.", match: ["delay("] }
+            }
+        },
+        6: {
+            title: "Radar y Luz de Reversa",
+            challenge: "Medir distancia y encender un foco de 12V si hay peligro inminente.",
+            simMaterials: ["Sensor HC-SR04", "LED Rojo"],
+            realMaterials: ["HC-SR04", "Módulo Relé", "Foco de Reversa 12V"],
+            pasoSim: [
+                "Conecta Trig al PIN 10 y Echo al PIN 11 del HC-SR04.",
+                "Conecta un LED Rojo al PIN 13."
+            ],
+            pasoReal: [
+                "Mantén el sensor ultrasónico en el PIN 10 y 11.",
+                "Conecta el PIN 13 a la señal (IN) del Relé.",
+                "Puentea 12V mediante el Relé (COM a NO) hacia el Foco de Reversa físico."
+            ],
+            code: `long leer() {\n digitalWrite(10,LOW); delayMicroseconds(2); digitalWrite(10,HIGH); delayMicroseconds(10); digitalWrite(10,LOW); return pulseIn(11,HIGH)*0.034/2;\n}\nvoid setup() { pinMode(10,OUTPUT); pinMode(11,INPUT); pinMode(13,OUTPUT); }\nvoid loop() {\n if(leer() < 50) digitalWrite(13,HIGH); else digitalWrite(13,LOW); \n}`,
+            retos: {
+                basico: { desc: "Modifica la distancia de advertencia a 100cm.", match: ["<100"] },
+                alto: { desc: "Crea doble alerta: Si está < 50cm, prende Relé (13) y un Buzzer en PIN 9.", match: ["9,OUTPUT", "digitalWrite(9,HIGH)"] },
+                superior: { desc: "Reversa Estroboscópica 12V: Si está a menos de 30cm, haz que el Relé parpadee el foco de reversa real.", match: ["<30", "delay("] }
+            }
+        },
+        7: {
+            title: "Motor de Limpiaparabrisas (Relé)",
+            challenge: "Control ON/OFF de un motor DC automotriz usando Módulos Relé.",
+            simMaterials: ["Servomotor", "Botón"],
+            realMaterials: ["Módulo Relé", "Motor DC 12V", "Interruptor Palanca"],
+            pasoSim: [
+                "Conecta un Botón al PIN 2 y GND.",
+                "Conecta el Servomotor simulado al PIN 9."
+            ],
+            pasoReal: [
+                "Conecta el interruptor palanca al PIN 2 y GND (INPUT_PULLUP).",
+                "Conecta el PIN 9 al 'IN' del Relé.",
+                "Pasa el 12V (+) por el COM del Relé hacia el motor de limpiaparabrisas."
+            ],
+            code: `void setup() { pinMode(9, OUTPUT); pinMode(2, INPUT_PULLUP); }\nvoid loop() {\n if(digitalRead(2)==LOW) {\n  digitalWrite(9, HIGH); \n } else {\n  digitalWrite(9, LOW);\n }\n}`,
+            retos: {
+                basico: { desc: "Crea la función 'Barrido Único'. Si se presiona, el motor gira 2 segundos y se apaga automáticamente.", match: ["delay(2000)", "LOW"] },
+                alto: { desc: "Crea la función 'Intermitente': Enciende 1 seg, Apaga 3 segs, en ciclo constante.", match: ["delay(1000)", "delay(3000)"] },
+                superior: { desc: "Limpiaparabrisas Automático: Usa lectura analógica (A0 simulando sensor de lluvia). Si > 500, activa el relé 12V.", match: ["analogRead(A0)", ">500"] }
+            }
+        },
+        8: {
+            title: "Electroventilador de Radiador",
+            challenge: "Activar el enfriamiento físico midiendo la temperatura con código.",
+            simMaterials: ["Sensor DHT22", "LED"],
+            realMaterials: ["DHT22", "Módulo Relé SSR", "Electroventilador 12V"],
+            pasoSim: [
+                "Data del DHT22 al PIN 2 de Arduino.",
+                "Conecta un LED indicador al PIN 13."
+            ],
+            pasoReal: [
+                "Conecta el PIN 13 al Módulo Relé SSR.",
+                "Usa cables calibre automotriz desde la Batería -> Relé -> Ventilador 12V."
+            ],
+            code: `#include "DHT.h"\nDHT dht(2, DHT22);\nvoid setup() { Serial.begin(9600); dht.begin(); pinMode(13, OUTPUT); }\nvoid loop() {\n float temp = dht.readTemperature();\n if(temp > 90) digitalWrite(13, HIGH);\n else digitalWrite(13, LOW);\n delay(2000);\n}`,
+            retos: {
+                basico: { desc: "Baja la temperatura de activación a 75 grados.", match: [">75"] },
+                alto: { desc: "Imprime el valor en el Monitor Serial para diagnóstico.", match: ["Serial.print"] },
+                superior: { desc: "Protección Total: Activa ventilador 12V (PIN 13) si pasa 90°C. Activa alerta visual (PIN 8) si pasa 100°C.", match: ["8,OUTPUT", ">100"] }
+            }
+        },
+        9: {
+            title: "Testigos Físicos y LCD",
+            challenge: "Comunicación visual en el salpicadero (Dashboard).",
+            simMaterials: ["Pantalla LCD I2C", "Potenciómetro"],
+            realMaterials: ["Pantalla LCD I2C", "Bisel de madera", "Sensores conectados a ADC"],
+            pasoSim: [
+                "Conecta la pantalla I2C: GND y 5V, SDA al PIN A4, SCL al PIN A5.",
+                "Conecta un Potenciómetro (A0)."
+            ],
+            pasoReal: [
+                "Monta la Pantalla LCD I2C 5V en un Bisel de madera.",
+                "Asegura firmemente los cables I2C y las masas (GND)."
+            ],
+            code: `#include <LiquidCrystal_I2C.h>\nLiquidCrystal_I2C lcd(0x27,16,2);\nvoid setup() { lcd.init(); lcd.backlight(); lcd.setCursor(0,0); lcd.print("Check Engine"); }\nvoid loop() {}`,
+            retos: {
+                basico: { desc: "Actualiza el mensaje. Arriba: 'Presion Aceite'. Abajo (setCursor 0,1): 'Baja PSI'.", match: ["setCursor(0,1)"] },
+                alto: { desc: "Haz que el panel LCD parpadee su texto continuamente.", match: ["clear()", "delay("] },
+                superior: { desc: "Dashboard Dinámico: Imprime constantemente el valor de A0 en la pantalla.", match: ["analogRead(A0)", "print("] }
+            }
+        },
+        10: {
+            title: "ECU (Integración Total)",
+            challenge: "Unir entradas (sensores) y salidas físicas de 12V (actuadores).",
+            simMaterials: ["HC-SR04", "Pulsador", "LCD", "Arduino"],
+            realMaterials: ["Componentes previos montados con Relés y batería 12V."],
+            pasoSim: [
+                "Integra el código de la pantalla I2C (A4, A5), un botón (PIN 7), y un LED en PIN 9."
+            ],
+            pasoReal: [
+                "Cambia el LED del PIN 9 por un Relé conectado a Farolas reales de 12V.",
+                "Asegura que el GND de 12V y 5V estén unidos si usas fuentes separadas."
+            ],
+            code: `#include <LiquidCrystal_I2C.h>\nLiquidCrystal_I2C lcd(0x27,16,2);\nvoid setup() { lcd.init(); lcd.backlight(); pinMode(7, INPUT_PULLUP); pinMode(9, OUTPUT); }\nvoid loop() { if(digitalRead(7)==LOW){ digitalWrite(9, HIGH); lcd.clear(); lcd.print("FRENANDO"); delay(200); }else{ digitalWrite(9, LOW); } }`,
+            retos: {
+                basico: { desc: "Muestra 'Acelerando...' cuando NO se pisa el freno (else).", match: ["else", "print(\"Acelerando"] },
+                alto: { desc: "Añade un Relé (PIN 8) para luces de reversa (si botón presionado).", match: ["8,OUTPUT", "digitalWrite(8,HIGH)"] },
+                superior: { desc: "Sistema Integral: Al frenar, enciende Relé 12V (PIN 9), emite un 'Beep' (PIN 10), e imprime 'DETENIDO'.", match: ["tone(10", "DETENIDO", "9,HIGH"] }
+            }
+        }
+    };
+
+    /* ========================================================================= */
+    /* 5. MOTOR DE INTERFAZ Y AUTO-GRADER                                        */
+    /* ========================================================================= */
+    function loadWeek() {
+        if(!user) return; 
+
+        const w = document.getElementById('week-select').value;
+        const d = weeks[w];
+        
+        document.getElementById('w-title').innerText = `Módulo: ${d.title}`;
+        document.getElementById('w-challenge').innerText = d.challenge;
+        
+        document.getElementById('w-comp-sim').innerHTML = d.simMaterials.map(c => `<li>${c}</li>`).join('');
+        document.getElementById('w-comp-real').innerHTML = d.realMaterials.map(c => `<li>${c}</li>`).join('');
+        
+        document.getElementById('w-steps-sim').innerHTML = d.pasoSim.map(wi => `<li>${wi}</li>`).join('');
+        document.getElementById('w-steps-real').innerHTML = d.pasoReal.map(wi => `<li>${wi}</li>`).join('');
+        
+        document.getElementById('w-code').innerText = d.code;
+        
+        levels.forEach(lvl => {
+            document.getElementById(`r-desc-${lvl}`).innerText = d.retos[lvl].desc;
+            document.getElementById(`input-${lvl}`).value = ""; 
+            document.getElementById(`feedback-${lvl}`).style.display = "none";
+            document.getElementById(`btn-${lvl}`).disabled = false;
+        });
+
+        if (!user.progress[w]) {
+            user.progress[w] = { lvl: 0, lives: 3 };
+        }
+        currentLvlIndex = user.progress[w].lvl;
+        currentLives = user.progress[w].lives;
+
+        applyUI();
+    }
+
+    function updateLivesDisplay(lvl) {
+        const heartsText = "⚡".repeat(currentLives) + "❌".repeat(3 - currentLives);
+        document.getElementById(`vidas-${lvl}`).innerText = heartsText;
+    }
+
+    function applyUI() {
+        document.getElementById('msg-victoria').style.display = 'none';
+
+        const matReal = document.getElementById('box-materials-real');
+        const pasosReal = document.getElementById('box-pasos-real');
+        
+        if (currentLvlIndex >= 2) {
+            matReal.style.display = 'block';
+            pasosReal.style.display = 'block';
+            
+            if (currentLvlIndex === 2) {
+                matReal.classList.add('unlock-anim');
+                pasosReal.classList.add('unlock-anim');
+                setTimeout(() => {
+                    matReal.classList.remove('unlock-anim');
+                    pasosReal.classList.remove('unlock-anim');
+                }, 1500);
+            }
+        } else {
+            matReal.style.display = 'none';
+            pasosReal.style.display = 'none';
+        }
+
+        levels.forEach((lvl, index) => {
+            const container = document.getElementById(`r-container-${lvl}`);
+            const evalBox = document.getElementById(`eval-${lvl}`);
+            const doneBadge = document.getElementById(`done-${lvl}`);
+            const btn = document.getElementById(`btn-${lvl}`);
+            const fb = document.getElementById(`feedback-${lvl}`);
+
+            if (index < currentLvlIndex) {
+                container.style.display = 'block';
+                evalBox.style.display = 'none';
+                doneBadge.style.display = 'flex';
+            } else if (index === currentLvlIndex) {
+                container.style.display = 'block';
+                evalBox.style.display = 'block';
+                doneBadge.style.display = 'none';
+                updateLivesDisplay(lvl);
+
+                if (currentLives <= 0) {
+                    btn.disabled = true;
+                    fb.className = "feedback error";
+                    fb.innerHTML = "🛑 <strong>ECU Bloqueada.</strong> <br><br> <span class='msg-pedagogico'>Agotaste tus intentos. Pulsa 'Reiniciar Progreso' para reconstruir el módulo virtualmente.</span>";
+                    fb.style.display = "block";
+                }
+            } else {
+                container.style.display = 'none';
+            }
+        });
+
+        if (currentLvlIndex >= levels.length) document.getElementById('msg-victoria').style.display = 'block';
+    }
+
+    function limpiarComentarios(codigo) { return codigo.replace(/\/\*[\s\S]*?\*\/|\/\/.*/g, "").trim(); }
+
+    function testearCodigoLocal(codigo, matchers) {
+        let sinEspacios = codigo.replace(/\s+/g, '');
+        if(!sinEspacios.includes("setup()") || !sinEspacios.includes("loop()")) { return { aprobado: false, msg: "Falta la estructura base de Arduino (setup y loop)." }; }
+        for (let palabra of matchers) {
+            let pSinEspacios = palabra.replace(/\s+/g, '');
+            if (!sinEspacios.includes(pSinEspacios)) { return { aprobado: false, msg: "Falta la instrucción requerida por la orden de taller." }; }
+        }
+        return { aprobado: true, msg: "Lógica eléctrica verificada." };
+    }
+
+    function verifyCode(level) {
+        if (currentLives <= 0) return;
+
+        const w = document.getElementById('week-select').value;
+        const rawCode = document.getElementById(`input-${level}`).value;
+        const fb = document.getElementById(`feedback-${level}`);
+        const btn = document.getElementById(`btn-${level}`);
+
+        if (rawCode.trim() === "") {
+            fb.className = "feedback error"; fb.innerText = "❌ No hay código. Pega tu solución antes de enviar a hardware."; fb.style.display="block"; playSound('error'); return;
+        }
+
+        const cleanCode = limpiarComentarios(rawCode);
+        const originalBtnText = btn.innerText;
+        btn.disabled = true; btn.innerText = "⚙️ Validando circuitos...";
+        fb.style.display = "block"; fb.className = "feedback loading"; fb.innerText = "Revisando enrutamiento...";
+
+        setTimeout(() => {
+            const retoActual = weeks[w].retos[level];
+            const resultado = testearCodigoLocal(cleanCode, retoActual.match);
+            const msjPedagogico = resultado.aprobado ? mensajesExito[Math.floor(Math.random()*mensajesExito.length)] : mensajesFallo[Math.floor(Math.random()*mensajesFallo.length)];
+
+            if (resultado.aprobado) {
+                playSound('success');
+                fb.className = "feedback success";
+                fb.innerHTML = `✅ <strong>¡Prueba Exitosa!</strong> ${resultado.msg}<br><span class="msg-pedagogico">${msjPedagogico}</span>`;
+                
+                let xpGanada = level === 'basico' ? 50 : (level === 'alto' ? 100 : 200);
+                user.score += xpGanada;
+                document.getElementById('ui-score').innerText = user.score;
+
+                currentLives = 3; 
+                currentLvlIndex++;
+                user.progress[w].lvl = currentLvlIndex;
+                user.progress[w].lives = currentLives;
+                
+                guardarProgresoEnLaNube(true);
+
+                setTimeout(() => {
+                    if(level === 'superior') { triggerConfetti(); }
+                    else if(level === 'alto') { triggerConfetti(0.5); }
+                    applyUI();
+                }, 1500);
+
+            } else {
+                playSound('error');
+                currentLives--;
+                user.progress[w].lives = currentLives;
+                guardarProgresoEnLaNube(false);
+                updateLivesDisplay(level);
+
+                fb.className = "feedback error";
+                if (currentLives > 0) {
+                    fb.innerHTML = `❌ <strong>Falla en la lógica:</strong> ${resultado.msg}<br><br>Quedan ${currentLives} intento(s). <br><span class="msg-pedagogico">${msjPedagogico}</span>`;
+                } else {
+                    fb.innerHTML = `🛑 <strong>Sistema bloqueado.</strong> ${resultado.msg}<br><br><span class="msg-pedagogico">Simulador detenido. Pulsa 'Reiniciar Progreso'.</span>`;
+                    document.getElementById(`btn-${level}`).disabled = true;
+                }
+            }
+
+            if (currentLives > 0) { btn.disabled = false; btn.innerText = originalBtnText; }
+        }, 800);
+    }
+
+    function resetProgress() {
+        if(confirm("¿Deseas restablecer la ECU virtual a sus valores de fábrica y recuperar las vidas?")) {
+            const w = document.getElementById('week-select').value;
+            user.progress[w] = { lvl: 0, lives: 3 };
+            guardarProgresoEnLaNube(true);
+            loadWeek();
+        }
+    }
+
+    function copyCode() {
+        navigator.clipboard.writeText(document.getElementById('w-code').innerText).then(() => {
+            const b = document.getElementById('btnCopy'); b.innerText = "✅"; setTimeout(() => b.innerText = "📋 Copiar", 1500);
+        });
+    }
+
+    function triggerConfetti(scale = 1.0) {
+        try {
+            var end = Date.now() + (2000 * scale);
+            var i = setInterval(function() {
+                if (Date.now() > end) return clearInterval(i);
+                if (typeof confetti === 'function') {
+                    confetti({ particleCount: 30 * scale, spread: 70, origin: { x: Math.random(), y: Math.random() - 0.2 } });
+                }
+            }, 200);
+        } catch(e){}
+    }
+
+    /* ========================================================================= */
+    /* 6. GENERADOR DE PDF OFICIAL AUTOTRÓNICA                                   */
+    /* ========================================================================= */
+    function generatePDF() {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+        const w = doc.internal.pageSize.getWidth(); const h = doc.internal.pageSize.getHeight();
+
+        let totalSemanasCompletas = 0;
+        for(let i=1; i<=10; i++) { if(user.progress[i] && user.progress[i].lvl >= 3) totalSemanasCompletas++; }
+        const isGraduated = totalSemanasCompletas >= 10;
+
+        doc.setFillColor(15, 23, 42); doc.rect(0, 0, w, h, 'F');
+        doc.setDrawColor(229, 62, 62); doc.setLineWidth(2); doc.rect(5, 5, w - 10, h - 10);
+
+        doc.setTextColor(229, 62, 62); doc.setFont("helvetica", "bold"); doc.setFontSize(isGraduated ? 30 : 24);
+        doc.text(isGraduated ? "CERTIFICACIÓN DE TALLER AUTOTRÓNICO" : "REPORTE DE DIAGNÓSTICO 12V", w / 2, 30, { align: "center" });
+
+        doc.setTextColor(255, 255, 255); doc.setFontSize(14);
+        let subTitle = isGraduated ? "Por superar con excelencia la integración de hardware automotriz a 12V:" : "Constancia de avance en las órdenes de taller eléctrico para:";
+        doc.text(subTitle, w / 2, 45, { align: "center" });
+
+        doc.setFontSize(35); doc.setTextColor(35, 134, 54); 
+        doc.text(user.nombres.toUpperCase(), w / 2, 60, { align: "center" });
+
+        doc.setFontSize(14); doc.setTextColor(255, 255, 255);
+        doc.text(`Grado/Curso: ${user.grado} | ITS Pereira`, w / 2, 70, { align: "center" });
+
+        doc.setTextColor(214, 158, 46); doc.setFontSize(13);
+        doc.text(`Módulos de Hardware Superados: ${totalSemanasCompletas}/10 | Experiencia: ${user.score} XP`, w / 2, 80, { align: "center" });
+
+        doc.setDrawColor(255, 255, 255); doc.setLineWidth(0.5); doc.line(30, 88, w - 30, 88);
+        
+        doc.setFontSize(10); doc.setTextColor(139, 148, 158);
+        doc.text("Director de Taller (Autotrónica)", 75, h - 30, { align: "center" });
+        doc.text(`Fecha: ${new Date().toLocaleDateString('es-CO')}`, w - 75, h - 30, { align: "center" });
+
+        doc.setFontSize(8); doc.setTextColor(72, 79, 88);
+        const token = btoa(user.email).substring(0, 10).toUpperCase();
+        doc.text(`CÓDIGO DE TRAZABILIDAD ECU: AUTO-V2-${token}`, w / 2, h - 12, { align: "center" });
+
+        let safeName = user.nombres.replace(/\s+/g, '_');
+        doc.save(isGraduated ? `Certificacion_Autotronica_${safeName}.pdf` : `Reporte_Autotronica_${safeName}.pdf`);
+    }
+</script>
+</body>
+</html>
