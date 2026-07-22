@@ -247,9 +247,9 @@
         .evidencia-docente-img { width: 100%; height: 160px; object-fit: cover; background: #0d1117; }
         .evidencia-docente-img-placeholder { width: 100%; height: 160px; background: linear-gradient(135deg, #0d1117, #161b22); display: flex; align-items: center; justify-content: center; color: var(--text-muted); font-size: 2rem; }
 
-        /* FIX: LABELS VISIBLES EN MODALES OSCUROS */
+        /* FIX: LABELS Y TEXTOS VISIBLES EN AMBIENTES OSCUROS CON ALTO CONTRASTE */
         .modal-content .form-label {
-            color: #c9d1d9 !important;
+            color: #f0f6fc !important;
             font-size: 0.85rem;
             font-weight: 500;
             margin-bottom: 4px;
@@ -257,6 +257,41 @@
         .modal-content .form-label.required::after {
             content: ' *';
             color: #f85149;
+        }
+
+        /* MEJORA GLOBAL DE CONTRASTE Y LEGIBILIDAD */
+        .text-muted {
+            color: #b1bac4 !important;
+        }
+        
+        .form-control, .form-select, select, input, textarea {
+            color: #f0f6fc !important;
+            background-color: #161b22 !important;
+            border-color: #484f58 !important;
+        }
+        
+        .form-control::placeholder, textarea::placeholder, input::placeholder {
+            color: #8b949e !important;
+            opacity: 1;
+        }
+
+        .bg-black {
+            background-color: #161b22 !important;
+        }
+
+        .bg-opacity-30, .bg-opacity-40, .bg-opacity-20 {
+            background-color: #1c2128 !important;
+        }
+
+        /* Textos dentro de contenedores oscuros */
+        .card, .evaluator-box, .reto-box, .instruction-box, .material-list {
+            color: #e6edf3 !important;
+        }
+
+        /* Selección de texto destacada */
+        ::selection {
+            background-color: #1f6beb;
+            color: #ffffff;
         }
 
         /* BOTONES DE EVIDENCIA EN TOOLBAR WOKWI */
@@ -486,8 +521,6 @@
                 <img src="https://developers.google.com/identity/images/g-logo.png" alt="Google">
                 Iniciar sesión con Google
             </button>
-            
-
 
             <div id="loading-login" style="display: none; margin-top: 15px; color: var(--warning-color); font-size: 0.9rem;">
                 ⏳ Conectando y reconociendo usuario...
@@ -655,8 +688,35 @@
                             <textarea id="input-basico" class="code-input" placeholder="Pega el código modificado de la ECU aquí..."></textarea>
                             <button id="btn-basico" class="btn-verify" onclick="verifyCode('basico')">Flashear ECU</button>
                             <div id="feedback-basico" class="feedback"></div>
+
+                            <!-- CONTROLES DE EVIDENCIAS DENTRO DEL RETO BÁSICO -->
+                            <div class="mt-3 p-3 rounded bg-black bg-opacity-40 border border-info text-start">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span class="fw-bold text-info small">📎 Entregar Evidencias del Reto Básico</span>
+                                    <span id="badge-ev-basico" class="badge bg-secondary">Pendiente</span>
+                                </div>
+                                <div class="mb-2">
+                                    <label class="text-muted small mb-1" style="font-size:0.75rem;">1. Enlace de simulación Wokwi:</label>
+                                    <div class="input-group input-group-sm">
+                                        <input type="text" id="ev-url-basico" class="form-control bg-dark text-white border-secondary" placeholder="https://wokwi.com/projects/...">
+                                        <button id="btn-ev-url-basico" class="btn btn-primary fw-bold" onclick="enviarEvidenciaPanel('basico', 'url')">📤 Enviar URL</button>
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="text-muted small mb-1" style="font-size:0.75rem;">2. Foto o Captura del Circuito Real 5V:</label>
+                                    <input type="file" id="ev-file-basico" accept="image/*" class="form-control form-control-sm bg-dark text-white border-secondary mb-2" onchange="previewEvidenciaPanelPhoto(event, 'basico')">
+                                    <div id="ev-panel-photo-preview-box-basico" class="text-center mb-2" style="display:none;">
+                                        <img id="ev-panel-photo-preview-img-basico" src="" alt="Vista Previa" style="max-height:160px; max-width:100%; border-radius:6px; border:1px solid #484f58;">
+                                    </div>
+                                    <button id="btn-ev-photo-basico" class="btn btn-info btn-sm w-100 fw-bold text-dark" onclick="enviarEvidenciaPanel('basico', 'photo')">📷 Enviar Foto del Circuito</button>
+                                </div>
+                            </div>
                         </div>
-                        <div id="done-basico" class="completed-badge" style="display:none;">✅ ¡Simulación Exitosa!</div>
+                        <div id="done-basico" class="completed-badge" style="display:none;">
+                            <div class="w-100">
+                                <div>✅ ¡Simulación Exitosa y Evidencias Entregadas!</div>
+                            </div>
+                        </div>
                     </div>
 
                     <div id="r-container-alto" class="reto-container" style="display:none;">
@@ -666,8 +726,35 @@
                             <textarea id="input-alto" class="code-input" placeholder="Pega el código modificado de la ECU aquí..."></textarea>
                             <button id="btn-alto" class="btn-verify" onclick="verifyCode('alto')">Flashear ECU</button>
                             <div id="feedback-alto" class="feedback"></div>
+
+                            <!-- CONTROLES DE EVIDENCIAS DENTRO DEL RETO ALTO -->
+                            <div class="mt-3 p-3 rounded bg-black bg-opacity-40 border border-warning text-start">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span class="fw-bold text-warning small">📎 Entregar Evidencias del Reto Alto</span>
+                                    <span id="badge-ev-alto" class="badge bg-secondary">Pendiente</span>
+                                </div>
+                                <div class="mb-2">
+                                    <label class="text-muted small mb-1" style="font-size:0.75rem;">1. Enlace de simulación Wokwi:</label>
+                                    <div class="input-group input-group-sm">
+                                        <input type="text" id="ev-url-alto" class="form-control bg-dark text-white border-secondary" placeholder="https://wokwi.com/projects/...">
+                                        <button id="btn-ev-url-alto" class="btn btn-warning fw-bold text-dark" onclick="enviarEvidenciaPanel('alto', 'url')">📤 Enviar URL</button>
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="text-muted small mb-1" style="font-size:0.75rem;">2. Foto o Captura del Circuito Real Modificado:</label>
+                                    <input type="file" id="ev-file-alto" accept="image/*" class="form-control form-control-sm bg-dark text-white border-secondary mb-2" onchange="previewEvidenciaPanelPhoto(event, 'alto')">
+                                    <div id="ev-panel-photo-preview-box-alto" class="text-center mb-2" style="display:none;">
+                                        <img id="ev-panel-photo-preview-img-alto" src="" alt="Vista Previa" style="max-height:160px; max-width:100%; border-radius:6px; border:1px solid #484f58;">
+                                    </div>
+                                    <button id="btn-ev-photo-alto" class="btn btn-warning btn-sm w-100 fw-bold text-dark" onclick="enviarEvidenciaPanel('alto', 'photo')">📷 Enviar Foto del Circuito</button>
+                                </div>
+                            </div>
                         </div>
-                        <div id="done-alto" class="completed-badge" style="display:none;">✅ ¡Lógica Perfeccionada!</div>
+                        <div id="done-alto" class="completed-badge" style="display:none;">
+                            <div class="w-100">
+                                <div>✅ ¡Lógica Perfeccionada y Evidencias Entregadas!</div>
+                            </div>
+                        </div>
                     </div>
 
                     <div id="r-container-superior" class="reto-container" style="display:none;">
@@ -681,8 +768,57 @@
                             <textarea id="input-superior" class="code-input" placeholder="Verifica la lógica final antes de encender el hardware real..."></textarea>
                             <button id="btn-superior" class="btn-verify" onclick="verifyCode('superior')">Verificar y Activar Hardware 12V</button>
                             <div id="feedback-superior" class="feedback"></div>
+
+                            <!-- CONTROLES DE EVIDENCIAS DENTRO DEL RETO SUPERIOR -->
+                            <div class="mt-3 p-3 rounded bg-black bg-opacity-40 border border-danger text-start">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span class="fw-bold text-danger small">📎 Entregar Evidencias del Reto Superior (12V)</span>
+                                    <span id="badge-ev-superior" class="badge bg-secondary">Pendiente</span>
+                                </div>
+                                <div class="mb-2">
+                                    <label class="text-muted small mb-1" style="font-size:0.75rem;">1. Enlace de simulación Wokwi:</label>
+                                    <div class="input-group input-group-sm">
+                                        <input type="text" id="ev-url-superior" class="form-control bg-dark text-white border-secondary" placeholder="https://wokwi.com/projects/...">
+                                        <button id="btn-ev-url-superior" class="btn btn-danger fw-bold" onclick="enviarEvidenciaPanel('superior', 'url')">📤 Enviar URL</button>
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="text-muted small mb-1" style="font-size:0.75rem;">2. Foto o Captura del Circuito Real 12V:</label>
+                                    <input type="file" id="ev-file-superior" accept="image/*" class="form-control form-control-sm bg-dark text-white border-secondary mb-2" onchange="previewEvidenciaPanelPhoto(event, 'superior')">
+                                    <div id="ev-panel-photo-preview-box-superior" class="text-center mb-2" style="display:none;">
+                                        <img id="ev-panel-photo-preview-img-superior" src="" alt="Vista Previa" style="max-height:160px; max-width:100%; border-radius:6px; border:1px solid #484f58;">
+                                    </div>
+                                    <button id="btn-ev-photo-superior" class="btn btn-danger btn-sm w-100 fw-bold" onclick="enviarEvidenciaPanel('superior', 'photo')">📷 Enviar Foto del Circuito</button>
+                                </div>
+                            </div>
                         </div>
-                        <div id="done-superior" class="completed-badge" style="display:none;">🏆 ¡VEHÍCULO CERTIFICADO A 12V!</div>
+                        <div id="done-superior" class="completed-badge" style="display:none;">
+                            <div class="w-100">
+                                <div class="fs-6 fw-bold text-warning mb-2">🏆 ¡VEHÍCULO CERTIFICADO A 12V!</div>
+                                <div class="p-3 rounded bg-black border border-warning text-start font-monospace shadow-sm" style="font-size:0.82rem;">
+                                    <div class="text-warning fw-bold mb-2">📸 Entregar Evidencias de Certificación (Hacer 40%):</div>
+                                    <div class="row g-2 mb-2">
+                                        <div class="col-12">
+                                            <label class="text-muted small mb-1">1. URL de la Simulación en Wokwi:</label>
+                                            <div class="input-group input-group-sm">
+                                                <input type="text" id="ev-inline-url-superior" class="form-control bg-dark text-white border-secondary" placeholder="https://wokwi.com/projects/...">
+                                                <button class="btn btn-primary fw-bold" onclick="enviarEvidenciaInline('superior', 'url')">📤 Enviar URL</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row g-2">
+                                        <div class="col-12">
+                                            <label class="text-muted small mb-1">2. Captura / Foto del Circuito Real 12V:</label>
+                                            <input type="file" id="ev-inline-file-superior" accept="image/*" class="form-control form-control-sm bg-dark text-white border-secondary mb-2" onchange="previewEvidenciaInlinePhoto(event)">
+                                            <div id="ev-inline-photo-preview-box" class="text-center mb-2" style="display:none;">
+                                                <img id="ev-inline-photo-preview-img" src="" alt="Vista Previa" style="max-height:160px; max-width:100%; border-radius:6px; border:1px solid #484f58;">
+                                            </div>
+                                            <button class="btn btn-success btn-sm w-100 fw-bold" onclick="enviarEvidenciaInline('superior', 'photo')">📷 Enviar Foto del Circuito al Docente</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                     
                     <div id="msg-victoria" style="text-align: center; color: var(--accent); font-weight: bold; margin-top: 15px; display: none; font-size: 1.1rem;">
@@ -690,40 +826,80 @@
                     </div>
 
                     <!-- ===== PANEL DE EVIDENCIAS WOKWI ===== -->
-                    <div class="evidencia-panel" id="panel-evidencia-wokwi" style="display:none;">
-                        <h3>📎 Enviar Evidencia al Docente</h3>
-                        <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:12px;">Envía la URL de tu simulación en Wokwi <strong>o</strong> una captura de pantalla del circuito con su código. El docente podrá revisar y calificar tu evidencia.</p>
-
-                        <div id="evidencia-enviada-info" style="display:none;" class="evidencia-preview-box mb-3">
-                            <div class="d-flex justify-content-between align-items-center mb-2">
-                                <strong style="color:var(--text-light);">✅ Evidencia enviada para esta semana:</strong>
-                                <span class="evidencia-status-badge enviada">✔ Enviada</span>
-                            </div>
-                            <div id="evidencia-display-contenido"></div>
-                            <button class="btn btn-sm btn-outline-warning mt-2" onclick="mostrarFormEvidencia(true)">✏️ Actualizar Evidencia</button>
-                        </div>
-
-                        <div id="form-evidencia-wokwi">
-                            <div class="evidencia-tabs">
-                                <button class="evidencia-tab-btn active" id="tab-btn-url" onclick="switchEvidenciaTab('url')">🔗 URL de Wokwi</button>
-                                <button class="evidencia-tab-btn" id="tab-btn-screenshot" onclick="switchEvidenciaTab('screenshot')">📷 Captura de Pantalla</button>
-                            </div>
-
-                            <div id="evidencia-tab-url" class="evidencia-tab-content active">
-                                <label style="font-size:0.85rem; color:var(--text-muted); display:block; margin-bottom:6px;">Pega aquí la URL de tu proyecto en Wokwi:</label>
-                                <input type="url" id="evidencia-url-input" class="evidencia-url-input" placeholder="https://wokwi.com/projects/XXXXXXXXXX">
-                                <div style="font-size:0.75rem; color:var(--text-muted); margin-top:5px;">💡 Tip: En Wokwi, haz clic en "Share" para obtener la URL pública de tu simulación.</div>
-                            </div>
-
-                            <div id="evidencia-tab-screenshot" class="evidencia-tab-content">
-                                <label style="font-size:0.85rem; color:var(--text-muted); display:block; margin-bottom:6px;">Sube una captura de pantalla del circuito con su código:</label>
-                                <input type="file" id="evidencia-file-input" accept="image/*" class="form-control bg-dark text-white border-secondary" onchange="previewEvidenciaScreenshot(event)">
-                                <div id="screenshot-preview-container" style="display:none; margin-top:10px;">
-                                    <img id="screenshot-preview-img" src="" alt="Vista previa" style="max-width:100%; border-radius:6px; max-height:200px; object-fit:contain;">
+                    <!-- ===== PANEL DE EVIDENCIAS WOKWI ===== -->
+                    <div class="evidencia-panel" id="panel-evidencia-wokwi" style="display:none; margin-top:20px; border: 1px solid var(--border-color); background: rgba(22, 27, 34, 0.5); padding: 15px; border-radius: 8px;">
+                        <h3 class="text-warning mb-3">📎 Panel de Entregas de Evidencias (Semana Activa)</h3>
+                        <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:15px;">Completa cada reto y envía aquí tus enlaces de simulación en Wokwi y la captura de pantalla o foto del circuito real para tu docente.</p>
+                        
+                        <div class="d-flex flex-column gap-3">
+                            <!-- Reto Básico -->
+                            <div class="p-3 rounded bg-black bg-opacity-35 border border-info">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span class="fw-bold text-info" style="font-size:0.88rem;">🔵 1. Reto Básico (Simulación 5V)</span>
+                                    <span id="badge-ev-basico" class="badge bg-secondary">Pendiente</span>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="text-muted small mb-1">Enlace de simulación Wokwi:</label>
+                                    <div class="input-group input-group-sm">
+                                        <input type="text" id="ev-url-basico" class="form-control bg-dark text-white border-secondary" placeholder="https://wokwi.com/projects/...">
+                                        <button id="btn-ev-url-basico" class="btn btn-primary fw-bold" onclick="enviarEvidenciaPanel('basico', 'url')">📤 Enviar URL</button>
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="text-muted small mb-1">Foto o Captura del Circuito Real:</label>
+                                    <input type="file" id="ev-file-basico" accept="image/*" class="form-control form-control-sm bg-dark text-white border-secondary mb-2" onchange="previewEvidenciaPanelPhoto(event, 'basico')">
+                                    <div id="ev-panel-photo-preview-box-basico" class="text-center mb-2" style="display:none;">
+                                        <img id="ev-panel-photo-preview-img-basico" src="" alt="Vista Previa" style="max-height:160px; max-width:100%; border-radius:6px; border:1px solid #484f58;">
+                                    </div>
+                                    <button id="btn-ev-photo-basico" class="btn btn-info btn-sm w-100 fw-bold text-dark" onclick="enviarEvidenciaPanel('basico', 'photo')">📷 Enviar Foto del Circuito</button>
                                 </div>
                             </div>
 
-                            <button class="btn-send-evidencia" onclick="enviarEvidenciaWokwi()">📤 Enviar Evidencia al Docente</button>
+                            <!-- Reto Alto -->
+                            <div class="p-3 rounded bg-black bg-opacity-35 border border-warning">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span class="fw-bold text-warning" style="font-size:0.88rem;">🟠 2. Reto Alto (Modificación Avanzada)</span>
+                                    <span id="badge-ev-alto" class="badge bg-secondary">Pendiente</span>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="text-muted small mb-1">Enlace de simulación Wokwi:</label>
+                                    <div class="input-group input-group-sm">
+                                        <input type="text" id="ev-url-alto" class="form-control bg-dark text-white border-secondary" placeholder="https://wokwi.com/projects/...">
+                                        <button id="btn-ev-url-alto" class="btn btn-warning text-dark fw-bold" onclick="enviarEvidenciaPanel('alto', 'url')">📤 Enviar URL</button>
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="text-muted small mb-1">Foto o Captura del Circuito Real:</label>
+                                    <input type="file" id="ev-file-alto" accept="image/*" class="form-control form-control-sm bg-dark text-white border-secondary mb-2" onchange="previewEvidenciaPanelPhoto(event, 'alto')">
+                                    <div id="ev-panel-photo-preview-box-alto" class="text-center mb-2" style="display:none;">
+                                        <img id="ev-panel-photo-preview-img-alto" src="" alt="Vista Previa" style="max-height:160px; max-width:100%; border-radius:6px; border:1px solid #484f58;">
+                                    </div>
+                                    <button id="btn-ev-photo-alto" class="btn btn-warning btn-sm w-100 fw-bold text-dark" onclick="enviarEvidenciaPanel('alto', 'photo')">📷 Enviar Foto del Circuito</button>
+                                </div>
+                            </div>
+
+                            <!-- Reto Superior -->
+                            <div class="p-3 rounded bg-black bg-opacity-35 border border-danger">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span class="fw-bold text-danger" style="font-size:0.88rem;">🔴 3. Reto Superior (Taller Hardware Real 12V)</span>
+                                    <span id="badge-ev-superior" class="badge bg-secondary">Pendiente</span>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="text-muted small mb-1">Enlace de simulación Wokwi:</label>
+                                    <div class="input-group input-group-sm">
+                                        <input type="text" id="ev-url-superior" class="form-control bg-dark text-white border-secondary" placeholder="https://wokwi.com/projects/...">
+                                        <button id="btn-ev-url-superior" class="btn btn-danger fw-bold" onclick="enviarEvidenciaPanel('superior', 'url')">📤 Enviar URL</button>
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="text-muted small mb-1">Foto o Captura del Circuito Real a 12V:</label>
+                                    <input type="file" id="ev-file-superior" accept="image/*" class="form-control form-control-sm bg-dark text-white border-secondary mb-2" onchange="previewEvidenciaPanelPhoto(event, 'superior')">
+                                    <div id="ev-panel-photo-preview-box-superior" class="text-center mb-2" style="display:none;">
+                                        <img id="ev-panel-photo-preview-img-superior" src="" alt="Vista Previa" style="max-height:160px; max-width:100%; border-radius:6px; border:1px solid #484f58;">
+                                    </div>
+                                    <button id="btn-ev-photo-superior" class="btn btn-danger btn-sm w-100 fw-bold" onclick="enviarEvidenciaPanel('superior', 'photo')">📷 Enviar Foto del Circuito</button>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -736,59 +912,6 @@
                         <button class="wokwi-control-btn" id="btn-wokwi-min" onclick="toggleWokwiMinimize()">&#x2796; Minimizar</button>
                         <button class="wokwi-control-btn" id="btn-wokwi-max" onclick="toggleWokwiMaximize()">🔍 Maximizar</button>
                         <button class="wokwi-control-btn" onclick="toggleWokwiFullscreen()">🖥️ Pantalla Completa</button>
-                        <div class="wokwi-ev-separator"></div>
-                        <!-- BOTONES DE EVIDENCIA -->
-                        <button class="wokwi-ev-btn wokwi-ev-btn-url" id="btn-ev-url"
-                            onclick="toggleEvPanel('url')"
-                            title="Enviar URL de simulación Wokwi al docente">
-                            🔗 URL Wokwi
-                        </button>
-                        <button class="wokwi-ev-btn wokwi-ev-btn-photo" id="btn-ev-photo"
-                            onclick="toggleEvPanel('photo')"
-                            title="Enviar foto del circuito real al docente">
-                            📷 Foto Circuito
-                        </button>
-                    </div>
-
-                    <!-- MINI-PANEL: URL DE SIMULACIÓN -->
-                    <div class="ev-floating-panel" id="ev-panel-url" style="display:none;">
-                        <div class="ev-panel-title">
-                            <span style="color:#79c0ff;">🔗 Enviar URL de Wokwi al Docente</span>
-                            <button class="ev-panel-close" onclick="cerrarEvPanel()">&times;</button>
-                        </div>
-                        <label style="font-size:0.8rem; color:#8b949e; display:block; margin-bottom:6px;">URL de tu simulación pública:</label>
-                        <input type="url" id="ev-url-input" class="ev-panel-input"
-                            placeholder="https://wokwi.com/projects/XXXXXXXXXX">
-                        <div style="font-size:0.72rem; color:#6e7681; margin-top:5px;">💡 En Wokwi: haz clic en <strong>Share</strong> → copia el enlace</div>
-                        <div id="ev-url-sent" style="display:none;" class="ev-sent-badge">
-                            ✅ URL enviada al docente — <span id="ev-url-sent-link" style="word-break:break-all;"></span>
-                        </div>
-                        <button class="ev-panel-btn ev-panel-btn-url" id="ev-url-send-btn"
-                            onclick="enviarEvidenciaRapida('url')">
-                            📤 Enviar URL
-                        </button>
-                    </div>
-
-                    <!-- MINI-PANEL: FOTO DEL CIRCUITO REAL -->
-                    <div class="ev-floating-panel photo" id="ev-panel-photo" style="display:none;">
-                        <div class="ev-panel-title">
-                            <span style="color:#56d364;">📷 Foto del Circuito Real al Docente</span>
-                            <button class="ev-panel-close" onclick="cerrarEvPanel()">&times;</button>
-                        </div>
-                        <label style="font-size:0.8rem; color:#8b949e; display:block; margin-bottom:6px;">Sube una foto de tu circuito real funcionando:</label>
-                        <input type="file" id="ev-photo-input" accept="image/*" class="form-control bg-dark text-white border-secondary"
-                            style="font-size:0.82rem;"
-                            onchange="previewEvPhoto(event)">
-                        <div id="ev-photo-preview" class="ev-panel-preview" style="display:none;">
-                            <img id="ev-photo-preview-img" src="" alt="Vista previa">
-                        </div>
-                        <div id="ev-photo-sent" style="display:none;" class="ev-sent-badge">
-                            ✅ Foto enviada al docente exitosamente
-                        </div>
-                        <button class="ev-panel-btn ev-panel-btn-photo" id="ev-photo-send-btn"
-                            onclick="enviarEvidenciaRapida('photo')">
-                            📤 Enviar Foto al Docente
-                        </button>
                     </div>
                 </div>
                 <iframe id="iframe-wokwi" src="https://wokwi.com/projects/new/arduino-uno?embed=1" title="Simulador Wokwi"></iframe>
@@ -1502,13 +1625,8 @@
                         <div class="card-body">
                             <div class="row g-3 align-items-end">
                                 <div class="col-md-3">
-                                    <label class="form-label text-warning small fw-bold">📅 Periodo a Configurar:</label>
-                                    <select id="lock-periodo-select" class="form-select bg-dark text-white border-warning" onchange="cargarUIPeriodoLock()">
-                                        <option value="P1">Periodo 1</option>
-                                        <option value="P2">Periodo 2</option>
-                                        <option value="P3">Periodo 3</option>
-                                        <option value="P4">Periodo 4</option>
-                                    </select>
+                                    <label class="form-label text-warning small fw-bold d-block">📅 Periodo Seleccionado:</label>
+                                    <span id="lock-periodo-display" class="badge bg-warning text-dark fs-6 py-2 px-3 fw-bold shadow-sm">Periodo 1</span>
                                 </div>
                                 <div class="col-md-4">
                                     <label class="form-label text-info small fw-bold">⏰ Fecha y Hora Límite de Entrega:</label>
@@ -1559,6 +1677,7 @@
                         </div>
                         <div>
                             <button class="btn btn-warning btn-sm text-dark fw-bold" onclick="abrirModalCalificacionMasivaEvidencias()">⭐ Asignar Nota General Masiva</button>
+                            <button class="btn btn-outline-danger btn-sm fw-bold ms-2" onclick="abrirModalReinicioMasivoSemanas()">🔄 Reiniciar Progreso Masivo</button>
                         </div>
                     </div>
 
@@ -1764,6 +1883,9 @@
                 </div>
                 <div class="modal-body text-start">
                     
+                    <!-- datalist para sugerir automáticamente los cursos activos del docente -->
+                    <datalist id="list-grados-docente"></datalist>
+
                     <!-- Navegación de Pestañas -->
                     <ul class="nav nav-tabs border-secondary mb-3" id="importTabs" role="tablist">
                         <li class="nav-item" role="presentation">
@@ -1794,8 +1916,8 @@
                                 </div>
                                 <div class="row g-2 mb-3">
                                     <div class="col-md-6">
-                                        <label class="form-label small text-muted">Grado/Curso de Destino (Ej: 10-A)</label>
-                                        <input type="text" id="classroom-grado-dest" class="form-control bg-black text-white border-secondary form-control-sm" placeholder="Ej: 10-A">
+                                        <label class="form-label small text-muted">Grado/Curso de Destino (Selecciona o Escribe)</label>
+                                        <input type="text" id="classroom-grado-dest" list="list-grados-docente" class="form-control bg-black text-white border-secondary form-control-sm" placeholder="Selecciona o escribe curso (Ej: 10)">
                                     </div>
                                     <div class="col-md-6">
                                         <label class="form-label small text-muted">Asignatura (Ej: Autotrónica)</label>
@@ -1858,8 +1980,8 @@
 
                             <div class="row g-2 mb-3">
                                 <div class="col-md-6">
-                                    <label class="form-label small text-muted">Grado/Curso de Destino (Ej: 10-A)</label>
-                                    <input type="text" id="sheet-grado-dest" class="form-control bg-black text-white border-secondary form-control-sm" placeholder="Ej: 10-A" required>
+                                    <label class="form-label small text-muted">Grado/Curso de Destino (Selecciona o Escribe)</label>
+                                    <input type="text" id="sheet-grado-dest" list="list-grados-docente" class="form-control bg-black text-white border-secondary form-control-sm" placeholder="Selecciona o escribe curso (Ej: 10)" required>
                                 </div>
                                 <div class="col-md-6">
                                     <label class="form-label small text-muted">Asignatura (Ej: Autotrónica)</label>
@@ -1881,8 +2003,8 @@
                             
                             <div class="row g-2 mb-3">
                                 <div class="col-md-6">
-                                    <label class="form-label small text-muted">Grado/Curso de Destino (Ej: 10-A)</label>
-                                    <input type="text" id="massive-grado-dest" class="form-control bg-black text-white border-secondary form-control-sm" placeholder="Ej: 10-A" required>
+                                    <label class="form-label small text-muted">Grado/Curso de Destino (Selecciona o Escribe)</label>
+                                    <input type="text" id="massive-grado-dest" list="list-grados-docente" class="form-control bg-black text-white border-secondary form-control-sm" placeholder="Selecciona o escribe curso (Ej: 10)" required>
                                 </div>
                                 <div class="col-md-6">
                                     <label class="form-label small text-muted">Asignatura (Ej: Autotrónica)</label>
@@ -1907,13 +2029,7 @@
             </div>
         </div>
     </div>
-                <div class="modal-footer border-secondary">
-                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancelar</button>
-                    <button type="button" id="btn-sync-classroom" class="btn btn-success btn-sm" onclick="sincronizarRosterClassroom()" disabled>Importar Alumnos</button>
-                </div>
-            </div>
-        </div>
-    </div>
+
 
     <!-- MODAL EDITAR 15 NORMAS DEL TALLER (DOCENTE) -->
     <div class="modal fade" id="modal-normas-taller" tabindex="-1" aria-hidden="true">
@@ -2036,6 +2152,23 @@
                     <p class="text-muted small">Esta función asignará automáticamente la nota seleccionada en el componente del <strong>Hacer (40%)</strong> a todos los estudiantes actualmente visibles según los filtros aplicados (Grado, Asignatura, Grupo o Semana).</p>
                     
                     <div class="mb-3">
+                        <label class="form-label text-warning small fw-bold">📅 Semana a Calificar:</label>
+                        <select id="nota-masiva-semana" class="form-select bg-black text-white border-warning">
+                            <option value="todas">Todas las Semanas Activas</option>
+                            <option value="1">Semana 1</option>
+                            <option value="2">Semana 2</option>
+                            <option value="3">Semana 3</option>
+                            <option value="4">Semana 4</option>
+                            <option value="5">Semana 5</option>
+                            <option value="6">Semana 6</option>
+                            <option value="7">Semana 7</option>
+                            <option value="8">Semana 8</option>
+                            <option value="9">Semana 9</option>
+                            <option value="10">Semana 10</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
                         <label class="form-label text-white fw-bold">Nota General a Asignar (1.0 a 5.0):</label>
                         <input type="number" id="nota-masiva-valor" class="form-control bg-black text-white border-warning fs-4 text-center fw-bold" step="0.1" min="1.0" max="5.0" value="5.0">
                     </div>
@@ -2056,6 +2189,60 @@
                 <div class="modal-footer border-secondary">
                     <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancelar</button>
                     <button type="button" class="btn btn-warning btn-sm text-dark fw-bold" onclick="ejecutarCalificacionMasivaEvidencias()">⭐ Aplicar Nota Masiva</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: REINICIO MASIVO DE PROGRESO POR SEMANA -->
+    <div class="modal fade" id="modal-reinicio-masivo-progreso" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered text-white">
+            <div class="modal-content bg-dark border-danger">
+                <div class="modal-header border-danger bg-black bg-opacity-20">
+                    <h5 class="modal-title text-danger">🔄 Reiniciar Progreso Masivo por Semana</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="text-muted small">Esta función restablecerá a cero el progreso de retos de la semana seleccionada para **todos los estudiantes** del grado/curso seleccionado.</p>
+                    
+                    <div class="mb-3">
+                        <label class="form-label text-warning small fw-bold">🎓 Seleccionar Grado/Curso:</label>
+                        <select id="reinicio-masivo-grado" class="form-select bg-black text-white border-warning">
+                            <!-- Populated dynamically -->
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label text-warning small fw-bold">📅 Semana a Reiniciar:</label>
+                        <select id="reinicio-masivo-semana" class="form-select bg-black text-white border-warning">
+                            <option value="1">Semana 1</option>
+                            <option value="2">Semana 2</option>
+                            <option value="3">Semana 3</option>
+                            <option value="4">Semana 4</option>
+                            <option value="5">Semana 5</option>
+                            <option value="6">Semana 6</option>
+                            <option value="7">Semana 7</option>
+                            <option value="8">Semana 8</option>
+                            <option value="9">Semana 9</option>
+                            <option value="10">Semana 10</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label text-muted small">¿Qué deseas restablecer?</label>
+                        <select id="reinicio-masivo-tipo" class="form-select bg-black text-white border-secondary">
+                            <option value="completo">Progreso Completo y Borrar Evidencias (Borrón y cuenta nueva)</option>
+                            <option value="solo_retos">Vidas e intentos (mantener evidencias subidas en Firebase)</option>
+                        </select>
+                    </div>
+
+                    <div class="alert alert-danger py-2 small mb-0 fw-bold">
+                        ⚠️ ¡ADVERTENCIA! Esta acción borrará el progreso de los estudiantes y no se puede deshacer. Se enviará un aviso de restablecimiento a los estudiantes afectados.
+                    </div>
+                </div>
+                <div class="modal-footer border-secondary">
+                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-danger btn-sm fw-bold" onclick="ejecutarReinicioMasivoSemanas()">🔄 Aplicar Reinicio Masivo</button>
                 </div>
             </div>
         </div>
@@ -2121,31 +2308,62 @@
     /* 1. SISTEMA DE AUDIO SEGURO                                                */
     /* ========================================================================= */
     let audioCtx;
-    function initAudio() { try { if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e){} }
-    function playSound(type) {
+    function initAudio() {
         try {
-            if(!audioCtx) return;
-            if(audioCtx.state === 'suspended') audioCtx.resume();
-            const osc = audioCtx.createOscillator(); const gainNode = audioCtx.createGain();
-            osc.connect(gainNode); gainNode.connect(audioCtx.destination);
-            if (type === 'success') {
-                osc.type = 'sine';
-                osc.frequency.setValueAtTime(523.25, audioCtx.currentTime); 
-                osc.frequency.setValueAtTime(659.25, audioCtx.currentTime + 0.1); 
-                osc.frequency.setValueAtTime(783.99, audioCtx.currentTime + 0.2); 
-                osc.frequency.setValueAtTime(1046.50, audioCtx.currentTime + 0.3); 
-                gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
-                gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.5);
-                osc.start(audioCtx.currentTime); osc.stop(audioCtx.currentTime + 0.5);
-            } else if (type === 'error') {
-                osc.type = 'sawtooth';
-                osc.frequency.setValueAtTime(300, audioCtx.currentTime);
-                osc.frequency.exponentialRampToValueAtTime(150, audioCtx.currentTime + 0.3);
-                gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
-                gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
-                osc.start(audioCtx.currentTime); osc.stop(audioCtx.currentTime + 0.3);
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
             }
         } catch(e) {}
+    }
+
+    // Inicializar audio automáticamente ante cualquier interacción del usuario
+    ['click', 'touchstart', 'keydown'].forEach(evt => {
+        window.addEventListener(evt, () => initAudio(), { once: false, passive: true });
+    });
+
+    function playSound(type) {
+        try {
+            initAudio();
+            if (!audioCtx) return;
+            
+            const runPlay = () => {
+                const osc = audioCtx.createOscillator();
+                const gainNode = audioCtx.createGain();
+                osc.connect(gainNode);
+                gainNode.connect(audioCtx.destination);
+                
+                if (type === 'success') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(523.25, audioCtx.currentTime); 
+                    osc.frequency.setValueAtTime(659.25, audioCtx.currentTime + 0.1); 
+                    osc.frequency.setValueAtTime(783.99, audioCtx.currentTime + 0.2); 
+                    osc.frequency.setValueAtTime(1046.50, audioCtx.currentTime + 0.3); 
+                    gainNode.gain.setValueAtTime(0.2, audioCtx.currentTime);
+                    gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.5);
+                    osc.start(audioCtx.currentTime);
+                    osc.stop(audioCtx.currentTime + 0.5);
+                } else if (type === 'error') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(300, audioCtx.currentTime);
+                    osc.frequency.exponentialRampToValueAtTime(150, audioCtx.currentTime + 0.3);
+                    gainNode.gain.setValueAtTime(0.2, audioCtx.currentTime);
+                    gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.3);
+                    osc.start(audioCtx.currentTime);
+                    osc.stop(audioCtx.currentTime + 0.3);
+                }
+            };
+
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume().then(() => runPlay()).catch(() => {});
+            } else {
+                runPlay();
+            }
+        } catch(e) {
+            console.warn("Error reproduciendo audio:", e);
+        }
     }
 
     function toggleWokwiMinimize() {
@@ -2251,13 +2469,30 @@
 
     function cargarClasesHabilitadasEstudiante() {
         if (!user || user.rol !== "estudiante") return Promise.resolve();
-        return firestore.collection("clases_habilitadas_autotronica").doc(user.grado).get()
+        
+        let activePeriod = 'P1';
+        for (let p of ['P1', 'P2', 'P3', 'P4']) {
+            if (!estaPeriodoBloqueado(p)) {
+                activePeriod = p;
+                break;
+            }
+        }
+        
+        const docId = `${user.grado}_${activePeriod}`;
+        return firestore.collection("clases_habilitadas_autotronica").doc(docId).get()
         .then(doc => {
             if (doc.exists) {
                 clasesActivasEstudiante = doc.data().clases || {};
             } else {
-                clasesActivasEstudiante = {};
-                for(let i=1; i<=10; i++) clasesActivasEstudiante[String(i)] = true;
+                return firestore.collection("clases_habilitadas_autotronica").doc(user.grado).get()
+                .then(doc2 => {
+                    if (doc2.exists) {
+                        clasesActivasEstudiante = doc2.data().clases || {};
+                    } else {
+                        clasesActivasEstudiante = {};
+                        for(let i=1; i<=10; i++) clasesActivasEstudiante[String(i)] = true;
+                    }
+                });
             }
         }).catch(() => {
             clasesActivasEstudiante = {};
@@ -2299,49 +2534,64 @@
         try {
             initAudio();
             const loadingEl = document.getElementById('loading-login');
-            if (loadingEl) loadingEl.style.display = 'block';
+            if (loadingEl) {
+                loadingEl.style.display = 'block';
+                loadingEl.innerText = "⏳ Conectando con Google Firebase...";
+            }
             
             if (typeof firebase === 'undefined' || !firebase.auth) {
-                alert("Error: Las librerías de Firebase Auth no están cargadas.");
+                alert("❌ Error: Las librerías de Firebase Auth no se han cargado en el navegador.");
                 if (loadingEl) loadingEl.style.display = 'none';
+                return;
+            }
+
+            // Si ya hay un usuario logueado en Firebase Auth, usar sus datos directamente
+            if (auth && auth.currentUser && auth.currentUser.email) {
+                cargarDatosDeLaNube(auth.currentUser);
                 return;
             }
 
             const provider = new firebase.auth.GoogleAuthProvider();
             provider.addScope('email');
             provider.addScope('profile');
-            provider.addScope('https://www.googleapis.com/auth/classroom.courses.readonly');
-            provider.addScope('https://www.googleapis.com/auth/classroom.rosters.readonly');
-            
+            provider.setCustomParameters({ prompt: 'select_account' });
+
             auth.signInWithPopup(provider).then((result) => {
                 if (result.credential && result.credential.accessToken) {
                     sessionStorage.setItem('google_access_token', result.credential.accessToken);
                 }
                 cargarDatosDeLaNube(result.user);
             }).catch((error) => {
-                console.warn("Google Popup failed or blocked, trying redirect...", error);
-                if (error.code === 'auth/popup-blocked' || error.code === 'auth/popup-closed-by-user') {
-                    auth.signInWithRedirect(provider).catch(err => {
-                        alert("Error al iniciar sesión con Google: " + err.message);
-                        if (loadingEl) loadingEl.style.display = 'none';
-                    });
-                } else if (error.code === 'auth/unauthorized-domain') {
-                    alert("⚠️ Dominio de desarrollo local no autorizado en Firebase Auth.\n\nPara solución automática, cargando datos con la cuenta activa de Google.");
+                console.warn("Google signInWithPopup error:", error);
+                if (error.code === 'auth/unauthorized-domain') {
+                    // En servidor local (localhost), si el dominio no está registrado en Firebase console:
+                    alert("⚠️ Aviso de Firebase Auth: El servidor local 'localhost' requiere autenticación activa.\n\nIntentando conexión con cuenta previa...");
                     if (auth.currentUser) {
                         cargarDatosDeLaNube(auth.currentUser);
                     } else {
-                        mostrarPromptFallback(error.message);
+                        const emailInput = prompt("🔒 Dominio Local: Ingresa tu correo institucional registrado (@itspereira.edu.co):", "jhon.aguirre@its.pereira.edu.co");
+                        if (emailInput) {
+                            cargarDatosDeLaNube({ email: emailInput.trim().toLowerCase(), displayName: emailInput.split('@')[0] });
+                        } else {
+                            if (loadingEl) loadingEl.style.display = 'none';
+                        }
                     }
+                } else if (error.code === 'auth/popup-blocked' || error.code === 'auth/popup-closed-by-user') {
+                    if (loadingEl) loadingEl.innerText = "⏳ Redirigiendo a inicio de sesión con Google...";
+                    auth.signInWithRedirect(provider).catch(err => {
+                        if (loadingEl) loadingEl.style.display = 'none';
+                        alert("Error en redirección de Google: " + err.message);
+                    });
                 } else {
-                    alert("Error de autenticación Google: " + (error.message || error.code));
                     if (loadingEl) loadingEl.style.display = 'none';
+                    alert("⚠️ Excepción Google Auth: " + (error.message || error.code));
                 }
             });
         } catch (error) {
             console.error("Google Auth exception:", error);
-            alert("Error al conectar con Google: " + error.message);
             const loadingEl = document.getElementById('loading-login');
             if (loadingEl) loadingEl.style.display = 'none';
+            alert("❌ Error de inicio de sesión: " + error.message);
         }
     }
 
@@ -2586,12 +2836,17 @@
         const target = document.getElementById(paneId);
         if (target) target.style.display = 'block';
 
+        if (paneId === 'pane-docente-clases') {
+            actualizarSelectorGradosClases();
+            cargarClasesDocente();
+        }
+
         // Update active class in sidebar menu
-        const sidebar = btnEl.closest('.sidebar-panel');
+        const sidebar = btnEl ? btnEl.closest('.sidebar-panel') : null;
         if (sidebar) {
             sidebar.querySelectorAll('.sidebar-menu-item').forEach(btn => btn.classList.remove('active'));
         }
-        btnEl.classList.add('active');
+        if (btnEl) btnEl.classList.add('active');
     }
 
     function guardarProgresoEnLaNube(mostrarToast = false) {
@@ -2629,23 +2884,26 @@
         firestore.collection("configuracion_academica_autotronica").doc("actual").get().then((doc) => {
             if (doc.exists) {
                 configuracionAcademica = doc.data();
-            actualizarPalomitasDocente();
+                if (typeof actualizarPalomitasDocente === 'function') {
+                    actualizarPalomitasDocente();
+                }
             } else {
                 firestore.collection("configuracion_academica_autotronica").doc("actual").set(configuracionAcademica);
             }
             
-            document.getElementById('cfg-p1').value = configuracionAcademica.periodos.p1;
-            document.getElementById('cfg-p2').value = configuracionAcademica.periodos.p2;
-            document.getElementById('cfg-p3').value = configuracionAcademica.periodos.p3;
-            document.getElementById('cfg-p4').value = configuracionAcademica.periodos.p4;
+            // Asignar valores a los inputs del panel de Admin si existen
+            const elemP1 = document.getElementById('cfg-p1'); if (elemP1) elemP1.value = configuracionAcademica.periodos.p1;
+            const elemP2 = document.getElementById('cfg-p2'); if (elemP2) elemP2.value = configuracionAcademica.periodos.p2;
+            const elemP3 = document.getElementById('cfg-p3'); if (elemP3) elemP3.value = configuracionAcademica.periodos.p3;
+            const elemP4 = document.getElementById('cfg-p4'); if (elemP4) elemP4.value = configuracionAcademica.periodos.p4;
 
-            document.getElementById('cfg-saber').value = configuracionAcademica.componentes.saber;
-            document.getElementById('cfg-hacer').value = configuracionAcademica.componentes.hacer;
-            document.getElementById('cfg-ser').value = configuracionAcademica.componentes.ser;
+            const elemSaber = document.getElementById('cfg-saber'); if (elemSaber) elemSaber.value = configuracionAcademica.componentes.saber;
+            const elemHacer = document.getElementById('cfg-hacer'); if (elemHacer) elemHacer.value = configuracionAcademica.componentes.hacer;
+            const elemSer = document.getElementById('cfg-ser'); if (elemSer) elemSer.value = configuracionAcademica.componentes.ser;
 
-            document.getElementById('cfg-auto').value = configuracionAcademica.subcomponentes_ser.autoevaluacion;
-            document.getElementById('cfg-coe').value = configuracionAcademica.subcomponentes_ser.coevaluacion;
-            document.getElementById('cfg-hetero').value = configuracionAcademica.subcomponentes_ser.heteroevaluacion;
+            const elemAuto = document.getElementById('cfg-auto'); if (elemAuto) elemAuto.value = configuracionAcademica.subcomponentes_ser.autoevaluacion;
+            const elemCoe = document.getElementById('cfg-coe'); if (elemCoe) elemCoe.value = configuracionAcademica.subcomponentes_ser.coevaluacion;
+            const elemHetero = document.getElementById('cfg-hetero'); if (elemHetero) elemHetero.value = configuracionAcademica.subcomponentes_ser.heteroevaluacion;
 
             validarSuma('periodos');
             validarSuma('componentes');
@@ -3057,8 +3315,29 @@
     function loadWeek() {
         if(!user) return; 
 
-        const w = document.getElementById('week-select').value;
+        // Filtrar selector de semanas si el usuario es estudiante
+        const weekSelect = document.getElementById('week-select');
+        if (weekSelect && user.rol === 'estudiante') {
+            const currentVal = weekSelect.value;
+            weekSelect.innerHTML = '';
+            
+            let firstActiveVal = null;
+            for (let i = 1; i <= 10; i++) {
+                const isWeekActive = clasesActivasEstudiante[String(i)] !== false;
+                if (isWeekActive) {
+                    if (!firstActiveVal) firstActiveVal = String(i);
+                    const selectedAttr = (currentVal === String(i)) ? 'selected' : '';
+                    weekSelect.innerHTML += `<option value="${i}" ${selectedAttr}>${weeks[i] ? weeks[i].title : 'Semana ' + i}</option>`;
+                }
+            }
+            if (!weekSelect.value && firstActiveVal) {
+                weekSelect.value = firstActiveVal;
+            }
+        }
+
+        const w = weekSelect ? weekSelect.value : 1;
         const d = weeks[w];
+        if (!d) return;
         
         document.getElementById('w-title').innerText = `Módulo: ${d.title}`;
         document.getElementById('w-challenge').innerText = d.challenge;
@@ -3084,31 +3363,6 @@
         currentLvlIndex = user.progress[w].lvl;
         currentLives = user.progress[w].lives;
 
-        // Resetear campos de evidencia
-        const urlInput = document.getElementById('evidencia-url-input');
-        const fileInput = document.getElementById('evidencia-file-input');
-        const previewContainer = document.getElementById('screenshot-preview-container');
-        if (urlInput) urlInput.value = '';
-        if (fileInput) fileInput.value = '';
-        if (previewContainer) previewContainer.style.display = 'none';
-        switchEvidenciaTab('url');
-
-        // Resetear botones de evidencia rápida del toolbar
-        const btnEvUrl   = document.getElementById('btn-ev-url');
-        const btnEvPhoto = document.getElementById('btn-ev-photo');
-        const evUrlInput = document.getElementById('ev-url-input');
-        const evPhotoInput = document.getElementById('ev-photo-input');
-        const evPhotoPrev  = document.getElementById('ev-photo-preview');
-        const evUrlSent  = document.getElementById('ev-url-sent');
-        const evPhotoSent = document.getElementById('ev-photo-sent');
-        if (btnEvUrl)    { btnEvUrl.classList.remove('sent'); }
-        if (btnEvPhoto)  { btnEvPhoto.classList.remove('sent'); }
-        if (evUrlInput)  evUrlInput.value = '';
-        if (evPhotoInput) evPhotoInput.value = '';
-        if (evPhotoPrev) evPhotoPrev.style.display = 'none';
-        if (evUrlSent)   evUrlSent.style.display = 'none';
-        if (evPhotoSent) evPhotoSent.style.display = 'none';
-        if (typeof cerrarEvPanel === 'function') cerrarEvPanel();
 
         // Mostrar/ocultar panel de evidencias según el rol
         const panelEvidencia = document.getElementById('panel-evidencia-wokwi');
@@ -3117,7 +3371,9 @@
         }
 
         // Cargar evidencia existente del estudiante para esta semana
-        cargarEvidenciaEstudiante();
+        if (typeof actualizarBadgesEvidenciasEstudiante === 'function') {
+            actualizarBadgesEvidenciasEstudiante();
+        }
 
         applyUI();
     }
@@ -3167,11 +3423,22 @@
                 doneBadge.style.display = 'none';
                 updateLivesDisplay(lvl);
 
-                if (currentLives <= 0) {
+                const w = document.getElementById('week-select') ? document.getElementById('week-select').value : 1;
+                if (user && user.progress[w] && user.progress[w][`code_completed_${lvl}`]) {
+                    btn.disabled = true;
+                    btn.innerText = "⭐ Lógica Eléctrica Verificada";
+                    fb.className = "feedback success";
+                    fb.style.display = "block";
+                    fb.innerHTML = `✅ <strong>¡Lógica eléctrica verificada!</strong><br><br>⚠️ <strong>Requisito de Avance:</strong> Debes enviar el <strong>Enlace de Wokwi</strong> y la <strong>Foto del circuito real</strong> en el panel de evidencias para este nivel para desbloquear el siguiente reto.`;
+                } else if (currentLives <= 0) {
                     btn.disabled = true;
                     fb.className = "feedback error";
                     fb.innerHTML = "🛑 <strong>ECU Bloqueada.</strong> <br><br> <span class='msg-pedagogico'>Agotaste tus intentos. Pulsa 'Reiniciar Progreso' para reconstruir el módulo virtualmente.</span>";
                     fb.style.display = "block";
+                } else {
+                    btn.disabled = false;
+                    btn.innerText = lvl === 'superior' ? "Verificar y Activar Hardware 12V" : "Flashear ECU";
+                    fb.style.display = "none";
                 }
             } else {
                 container.style.display = 'none';
@@ -3217,25 +3484,53 @@
 
             if (resultado.aprobado) {
                 playSound('success');
-                fb.className = "feedback success";
-                fb.innerHTML = `✅ <strong>¡Prueba Exitosa!</strong> ${resultado.msg}<br><span class="msg-pedagogico">${msjPedagogico}</span>`;
                 
                 let xpGanada = level === 'basico' ? 50 : (level === 'alto' ? 100 : 200);
                 user.score += xpGanada;
                 document.getElementById('ui-score').innerText = user.score;
 
                 currentLives = 3; 
-                currentLvlIndex++;
-                user.progress[w].lvl = currentLvlIndex;
                 user.progress[w].lives = currentLives;
                 
-                guardarProgresoEnLaNube(true);
+                // Marcar el código de este nivel como aprobado
+                user.progress[w][`code_completed_${level}`] = true;
+                user.progress[w][`code_completed_time_${level}`] = new Date().toISOString();
 
-                setTimeout(() => {
-                    if(level === 'superior') { triggerConfetti(); }
-                    else if(level === 'alto') { triggerConfetti(0.5); }
-                    applyUI();
-                }, 1500);
+                // Verificar si ya subió la URL y la foto para este nivel
+                const urlOk = !!user.progress[w][`evidencia_${level}_url`];
+                const photoOk = !!user.progress[w][`evidencia_${level}_photo`];
+
+                if (urlOk && photoOk) {
+                    // Si ya tiene las evidencias completas, avanza de nivel directamente
+                    currentLvlIndex++;
+                    user.progress[w].lvl = currentLvlIndex;
+                    
+                    fb.className = "feedback success";
+                    fb.innerHTML = `✅ <strong>¡Prueba Exitosa!</strong> ${resultado.msg}<br><span class="msg-pedagogico">${msjPedagogico}</span>`;
+                    
+                    guardarProgresoEnLaNube(true);
+
+                    setTimeout(() => {
+                        if(level === 'superior') { triggerConfetti(); }
+                        else if(level === 'alto') { triggerConfetti(0.5); }
+                        applyUI();
+                        actualizarBadgesEvidenciasEstudiante();
+                    }, 1500);
+                } else {
+                    // Si le faltan evidencias
+                    fb.className = "feedback success";
+                    fb.innerHTML = `✅ <strong>¡Prueba Exitosa!</strong> ${resultado.msg}<br><span class="msg-pedagogico">${msjPedagogico}</span>
+                    <div class="alert alert-warning py-2 mt-2 mb-0 small text-dark">
+                        ⚠️ <strong>Requisito de Avance:</strong> Debes enviar el <strong>Enlace de Wokwi</strong> y la <strong>Foto del circuito real</strong> en el panel de evidencias para este nivel para poder avanzar al siguiente reto.
+                    </div>`;
+
+                    guardarProgresoEnLaNube(true);
+                    
+                    setTimeout(() => {
+                        applyUI();
+                        actualizarBadgesEvidenciasEstudiante();
+                    }, 1500);
+                }
 
             } else {
                 playSound('error');
@@ -3255,16 +3550,19 @@
 
             if (currentLives > 0) { btn.disabled = false; btn.innerText = originalBtnText; }
         }, 800);
-    }
-
-    function resetProgress() {
-        if(confirm("¿Deseas restablecer la ECU virtual a sus valores de fábrica y recuperar las vidas?")) {
-            const w = document.getElementById('week-select').value;
-            user.progress[w] = { lvl: 0, lives: 3 };
-            guardarProgresoEnLaNube(true);
-            loadWeek();
-        }
-    }
+     }
+ 
+     function resetProgress() {
+         if(confirm("¿Deseas restablecer la ECU virtual a sus valores de fábrica y recuperar las vidas?")) {
+             const w = document.getElementById('week-select').value;
+             user.progress[w] = { lvl: 0, lives: 3 };
+             delete user.progress[w].code_completed_basico;
+             delete user.progress[w].code_completed_alto;
+             delete user.progress[w].code_completed_superior;
+             guardarProgresoEnLaNube(true);
+             loadWeek();
+         }
+     }
 
     function copyCode() {
         navigator.clipboard.writeText(document.getElementById('w-code').innerText).then(() => {
@@ -3847,27 +4145,90 @@
     function actualizarSelectorGradosClases() {
         const select = document.getElementById('docente-clase-grado-select');
         if (!select) return;
-        const activeGrado = select.value;
+        const previousVal = select.value;
 
-        // Extraer grados únicos de estudiantesCache
-        const grados = [...new Set(estudiantesCache.map(e => e.grado).filter(g => g && g !== "N/A"))];
-        grados.sort();
+        let setGrados = new Set();
 
-        select.innerHTML = "";
-        if (grados.length === 0) {
-            select.innerHTML = '<option value="">Sin cursos registrados</option>';
-            return;
+        // 1. Grados desde los estudiantes registrados
+        if (Array.isArray(estudiantesCache)) {
+            estudiantesCache.forEach(e => {
+                if (e.grado && e.grado !== "N/A" && e.grado !== "todos") {
+                    setGrados.add(String(e.grado).trim());
+                }
+            });
         }
 
-        grados.forEach(g => {
-            const selected = g === activeGrado ? 'selected' : '';
+        // 2. Grados desde clasesGradosCache (clases habilitadas previamente en Firebase)
+        if (clasesGradosCache) {
+            Object.keys(clasesGradosCache).forEach(k => {
+                const baseGrado = k.split('_')[0];
+                if (baseGrado && baseGrado !== "todos" && baseGrado !== "N/A") {
+                    setGrados.add(baseGrado.trim());
+                }
+            });
+        }
+
+        // 3. Grado asignado al propio docente si existe
+        if (user && user.grado) {
+            const userGrados = String(user.grado).split(/[,;-]/);
+            userGrados.forEach(g => {
+                const cleanG = g.trim();
+                if (cleanG && cleanG !== "N/A") setGrados.add(cleanG);
+            });
+        }
+
+        // 4. Cursos por defecto institucionales si no hay ninguno detectado aún
+        if (setGrados.size === 0) {
+            ["10", "11", "1001", "1002", "1101", "1102"].forEach(g => setGrados.add(g));
+        }
+
+        const listGrados = Array.from(setGrados).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+
+        select.innerHTML = "";
+        listGrados.forEach(g => {
+            const selected = (g === previousVal) ? 'selected' : '';
             select.innerHTML += `<option value="${g}" ${selected}>Curso ${g}</option>`;
         });
+
+        if (!previousVal && select.options.length > 0) {
+            select.selectedIndex = 0;
+        }
+
+        poblarDatalistGradosDocente();
     }
 
-    
+    function poblarDatalistGradosDocente() {
+        const datalist = document.getElementById('list-grados-docente');
+        if (!datalist) return;
+
+        let setGrados = new Set();
+        if (Array.isArray(estudiantesCache)) {
+            estudiantesCache.forEach(e => {
+                if (e.grado && e.grado !== "N/A" && e.grado !== "todos") setGrados.add(String(e.grado).trim());
+            });
+        }
+        if (clasesGradosCache) {
+            Object.keys(clasesGradosCache).forEach(k => {
+                const baseGrado = k.split('_')[0];
+                if (baseGrado && baseGrado !== "todos" && baseGrado !== "N/A") setGrados.add(baseGrado.trim());
+            });
+        }
+        if (user && user.grado) {
+            String(user.grado).split(/[,;-]/).forEach(g => {
+                const clean = g.trim();
+                if (clean && clean !== "N/A") setGrados.add(clean);
+            });
+        }
+        if (setGrados.size === 0) {
+            ["10", "11", "1001", "1002", "1101", "1102"].forEach(g => setGrados.add(g));
+        }
+
+        const listGrados = Array.from(setGrados).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+        datalist.innerHTML = listGrados.map(g => `<option value="${g}">Curso ${g}</option>`).join("");
+    }
+
     function cargarUIPeriodoLock() {
-        const select = document.getElementById('lock-periodo-select');
+        const select = document.getElementById('docente-clase-periodo-select') || document.getElementById('lock-periodo-select');
         if (!select) return;
         const periodo = select.value;
         const cfg = entregasPeriodosCache[periodo] || {};
@@ -3875,6 +4236,12 @@
         const inputFecha = document.getElementById('lock-fecha-limite-input');
         const switchLock = document.getElementById('lock-bloqueado-switch');
         const alertStatus = document.getElementById('lock-status-alert');
+        const displayBadge = document.getElementById('lock-periodo-display');
+
+        if (displayBadge) {
+            const periodText = select.options[select.selectedIndex] ? select.options[select.selectedIndex].text : periodo;
+            displayBadge.innerText = periodText;
+        }
 
         if (inputFecha) inputFecha.value = cfg.fechaLimite || '';
         if (switchLock) switchLock.checked = cfg.bloqueado === true;
@@ -3892,7 +4259,7 @@
     }
 
     function guardarConfiguracionBloqueoPeriodo() {
-        const select = document.getElementById('lock-periodo-select');
+        const select = document.getElementById('docente-clase-periodo-select') || document.getElementById('lock-periodo-select');
         if (!select) return;
         const periodo = select.value;
         const fechaLimite = document.getElementById('lock-fecha-limite-input').value;
@@ -3918,10 +4285,17 @@
             alert("Error al guardar bloqueo: " + err.message);
         });
     }
-function cargarClasesDocente() {
+
+    function cargarClasesDocente() {
         if (!user || (user.rol !== "docente" && user.rol !== "admin")) return;
 
         const selectGrado = document.getElementById('docente-clase-grado-select');
+        if (selectGrado && (selectGrado.options.length === 0 || selectGrado.value === "")) {
+            actualizarSelectorGradosClases();
+        }
+
+        cargarUIPeriodoLock();
+
         const selectPeriodo = document.getElementById('docente-clase-periodo-select');
         const container = document.getElementById('lista-clases-docente-container');
         if (!container || !selectGrado) return;
@@ -4441,8 +4815,18 @@ function cargarClasesDocente() {
                 const key = `${est.email}_${periodoFilter}`;
                 const calif = calificacionesCache[key] || {};
 
-                // Saber (30%), Hacer (40%), Ser (30%: Auto, Coe, Hetero)
-                // Saber (30%) calculado dinámicamente según XP/niveles y clases activas del grado
+                // Configuración de porcentajes globales (Saber, Hacer, Ser) y subcomponentes del SER
+                const compCfg = configuracionAcademica.componentes || { saber: 30, hacer: 40, ser: 30 };
+                const subSerCfg = configuracionAcademica.subcomponentes_ser || { autoevaluacion: 33, coevaluacion: 33, heteroevaluacion: 34 };
+                const pesoSaber = (compCfg.saber || 30) / 100;
+                const pesoHacer = (compCfg.hacer || 40) / 100;
+                const pesoSer   = (compCfg.ser || 30) / 100;
+
+                const pesoAuto   = (subSerCfg.autoevaluacion || 33) / 100;
+                const pesoCoe    = (subSerCfg.coevaluacion || 33) / 100;
+                const pesoHetero = (subSerCfg.heteroevaluacion || 34) / 100;
+
+                // Saber calculado dinámicamente según XP/niveles y clases activas del grado
                 const calcEst = calcularNotaPeriodoEstudiante(est);
                 let sumSaber = 0;
                 let activeWeeks = 0;
@@ -4460,18 +4844,18 @@ function cargarClasesDocente() {
                 const notaCoe    = parseFloat(calif.ser_coe) || 0.0;
                 const notaHetero = parseFloat(calif.ser_hetero) || 0.0;
 
-                // Promedio del Ser
+                // Promedio ponderado del Ser según subcomponentes (Auto, Coe, Hetero)
                 let serPromedio = 0.0;
-                let factoresSer = 0;
-                if (notaAuto > 0)   { serPromedio += notaAuto; factoresSer++; }
-                if (notaCoe > 0)    { serPromedio += notaCoe; factoresSer++; }
-                if (notaHetero > 0) { serPromedio += notaHetero; factoresSer++; }
-                serPromedio = factoresSer > 0 ? (serPromedio / factoresSer) : 0.0;
+                let sumaPesosAplicados = 0;
+                if (notaAuto > 0)   { serPromedio += notaAuto * pesoAuto; sumaPesosAplicados += pesoAuto; }
+                if (notaCoe > 0)    { serPromedio += notaCoe * pesoCoe; sumaPesosAplicados += pesoCoe; }
+                if (notaHetero > 0) { serPromedio += notaHetero * pesoHetero; sumaPesosAplicados += pesoHetero; }
+                serPromedio = sumaPesosAplicados > 0 ? (serPromedio / sumaPesosAplicados) : 0.0;
 
-                // Definitiva Ponderada (Saber 30%, Hacer 40%, Ser 30%)
-                const ponderadoSaber = (notaSaber * 0.30);
-                const ponderadoHacer = (notaHacer * 0.40);
-                const ponderadoSer   = (serPromedio * 0.30);
+                // Definitiva Ponderada (Saber %, Hacer %, Ser %)
+                const ponderadoSaber = (notaSaber * pesoSaber);
+                const ponderadoHacer = (notaHacer * pesoHacer);
+                const ponderadoSer   = (serPromedio * pesoSer);
                 const notaDefinitiva = (ponderadoSaber + ponderadoHacer + ponderadoSer).toFixed(1);
 
                 // Badge estado nota
@@ -5030,6 +5414,99 @@ function cargarClasesDocente() {
         reader.readAsDataURL(file);
     }
 
+    function previewEvidenciaInlinePhoto(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const prevBox = document.getElementById('ev-inline-photo-preview-box');
+            const img = document.getElementById('ev-inline-photo-preview-img');
+            if (img) img.src = e.target.result;
+            if (prevBox) prevBox.style.display = 'block';
+        };
+        reader.readAsDataURL(file);
+    }
+
+    function enviarEvidenciaInline(level, tipo) {
+        if (!user || user.rol !== 'estudiante') return;
+        const weekSel = document.getElementById('week-select');
+        const w = weekSel ? weekSel.value : 1;
+
+        const periodoActual = 'P1';
+        if (estaPeriodoBloqueado(periodoActual)) {
+            playSound('error');
+            alert(`🔒 Las entregas para este periodo están BLOQUEADAS por el docente.`);
+            return;
+        }
+
+        let evidenciaData = null;
+        if (tipo === 'url') {
+            const inputId = `ev-inline-url-${level}`;
+            const url = (document.getElementById(inputId) ? document.getElementById(inputId).value : '').trim();
+            if (!url || !url.startsWith('http')) {
+                alert('❌ Ingresa una URL válida de Wokwi (debe comenzar con http/https).');
+                return;
+            }
+            evidenciaData = { tipo: 'url', valor: url };
+        } else {
+            const imgEl = document.getElementById('ev-inline-photo-preview-img');
+            if (!imgEl || !imgEl.src || imgEl.src === window.location.href) {
+                alert('❌ Selecciona primero la foto o captura del circuito.');
+                return;
+            }
+            const base64 = imgEl.src;
+            if (base64.length > 2500000) {
+                alert('⚠️ La imagen es demasiado grande. Selecciona una foto menor a 1.5 MB.');
+                return;
+            }
+            evidenciaData = { tipo: 'photo', valor: base64 };
+        }
+
+        evidenciaData.timestamp = new Date().toISOString();
+        evidenciaData.semana = w;
+        evidenciaData.nivel = level;
+        evidenciaData.estudianteEmail = user.email;
+        evidenciaData.estudianteNombre = `${user.nombres || ''} ${user.apellidos || ''}`.trim();
+        evidenciaData.grado = user.grado || 'N/A';
+        evidenciaData.materia = user.materia || 'Autotrónica';
+
+        const docId = `${user.email.toLowerCase()}_s${w}_${level}_${tipo}`;
+        if (!user.progress[w]) user.progress[w] = { lvl: 0, lives: 3 };
+
+        Promise.all([
+            firestore.collection('evidencias_autotronica').doc(docId).set(evidenciaData),
+            firestore.collection('estudiantes_autotronica').doc(user.email).update({
+                [`progress.${w}.evidencia_${level}_${tipo}`]: evidenciaData
+            })
+        ]).then(() => {
+            playSound('success');
+
+            // Actualizar localmente el progreso
+            if (!user.progress[w]) user.progress[w] = {};
+            user.progress[w][`evidencia_${level}_${tipo}`] = evidenciaData;
+
+            actualizarBadgesEvidenciasEstudiante();
+
+            if (typeof checkLevelAdvance === 'function') {
+                checkLevelAdvance(w, level);
+            }
+
+            const t = document.getElementById('toast-msg');
+            if (t) {
+                t.innerText = tipo === 'url' ? '✅ URL de Wokwi entregada al docente' : '✅ Foto del circuito entregada al docente';
+                t.style.display = 'block';
+                setTimeout(() => { t.style.display = 'none'; }, 3000);
+            }
+            alert(`✅ Evidencia (${tipo.toUpperCase()}) del Reto ${level.toUpperCase()} enviada exitosamente al docente.`);
+            if (typeof registrarAuditoria === 'function') {
+                registrarAuditoria(`Envío de Evidencia Inline Reto (${level}) - Tipo: ${tipo} - Semana: ${w}`);
+            }
+        }).catch(err => {
+            playSound('error');
+            alert('❌ Error al enviar evidencia: ' + err.message);
+        });
+    }
+
     function enviarEvidenciaRapida(tipo) {
         if (!user || user.rol !== 'estudiante') return;
         const weekSel = document.getElementById('week-select');
@@ -5139,108 +5616,247 @@ function cargarClasesDocente() {
         document.getElementById('evidencia-tab-' + tab).classList.add('active');
     }
 
-    function previewEvidenciaScreenshot(event) {
+    function actualizarBadgesEvidenciasEstudiante() {
+        if (!user || user.rol !== 'estudiante') return;
+        const w = document.getElementById('week-select') ? document.getElementById('week-select').value : 1;
+        
+        const bB = document.getElementById('badge-ev-basico');
+        const bA = document.getElementById('badge-ev-alto');
+        const bS = document.getElementById('badge-ev-superior');
+        
+        const progress = user.progress[w] || {};
+        
+        // Reto Básico
+        if (bB) {
+            let txt = [];
+            if (progress.evidencia_basico_url) txt.push('URL');
+            if (progress.evidencia_basico_photo) txt.push('Foto');
+            if (txt.length > 0) {
+                bB.innerText = 'Entregado (' + txt.join(' + ') + ')';
+                bB.className = 'badge bg-success';
+            } else {
+                bB.innerText = 'Pendiente';
+                bB.className = 'badge bg-secondary';
+            }
+        }
+        
+        // Reto Alto
+        if (bA) {
+            let txt = [];
+            if (progress.evidencia_alto_url) txt.push('URL');
+            if (progress.evidencia_alto_photo) txt.push('Foto');
+            if (txt.length > 0) {
+                bA.innerText = 'Entregado (' + txt.join(' + ') + ')';
+                bA.className = 'badge bg-success';
+            } else {
+                bA.innerText = 'Pendiente';
+                bA.className = 'badge bg-secondary';
+            }
+        }
+        
+        // Reto Superior
+        if (bS) {
+            let txt = [];
+            if (progress.evidencia_superior_url) txt.push('URL');
+            if (progress.evidencia_superior_photo) txt.push('Foto');
+            if (txt.length > 0) {
+                bS.innerText = 'Entregado (' + txt.join(' + ') + ')';
+                bS.className = 'badge bg-success';
+            } else {
+                bS.innerText = 'Pendiente';
+                bS.className = 'badge bg-secondary';
+            }
+        }
+
+        // Poblar campos de texto con evidencias ya entregadas para persistencia y edición y deshabilitar los niveles bloqueados
+        const levels = ['basico', 'alto', 'superior'];
+        const levelIndexMap = { 'basico': 0, 'alto': 1, 'superior': 2 };
+
+        levels.forEach(lvl => {
+            const uInput = document.getElementById(`ev-url-${lvl}`);
+            const fInput = document.getElementById(`ev-file-${lvl}`);
+            const btnUrl = document.getElementById(`btn-ev-url-${lvl}`);
+            const btnPhoto = document.getElementById(`btn-ev-photo-${lvl}`);
+            const prevBox = document.getElementById(`ev-panel-photo-preview-box-${lvl}`);
+            const prevImg = document.getElementById(`ev-panel-photo-preview-img-${lvl}`);
+            
+            const levelIndex = levelIndexMap[lvl];
+            const isLocked = levelIndex > currentLvlIndex;
+
+            if (uInput) {
+                uInput.disabled = isLocked;
+                uInput.value = progress[`evidencia_${lvl}_url`] ? progress[`evidencia_${lvl}_url`].valor : '';
+                uInput.placeholder = isLocked ? "🔒 Completa el reto anterior para desbloquear" : "https://wokwi.com/projects/...";
+            }
+            if (fInput) {
+                fInput.disabled = isLocked;
+                fInput.value = '';
+            }
+            if (btnUrl) btnUrl.disabled = isLocked;
+            if (btnPhoto) btnPhoto.disabled = isLocked;
+            
+            if (prevBox && prevImg) {
+                if (progress[`evidencia_${lvl}_photo`]) {
+                    prevImg.src = progress[`evidencia_${lvl}_photo`].valor;
+                    prevBox.style.display = 'block';
+                } else {
+                    prevImg.src = '';
+                    prevBox.style.display = 'none';
+                }
+            }
+        });
+    }
+
+    function checkLevelAdvance(w, level) {
+        if (!user || !user.progress[w]) return;
+
+        const codeOk = !!user.progress[w][`code_completed_${level}`];
+        const urlOk = !!user.progress[w][`evidencia_${level}_url`];
+        const photoOk = !!user.progress[w][`evidencia_${level}_photo`];
+
+        const currentLvl = user.progress[w].lvl;
+        const levelIndexMap = { 'basico': 0, 'alto': 1, 'superior': 2 };
+        const levelIndex = levelIndexMap[level];
+
+        if (levelIndex === currentLvl) {
+            if (codeOk && urlOk && photoOk) {
+                // Avanzar nivel
+                currentLvlIndex = currentLvl + 1;
+                user.progress[w].lvl = currentLvlIndex;
+                user.progress[w].lives = 3;
+                currentLives = 3;
+
+                guardarProgresoEnLaNube(true);
+
+                setTimeout(() => {
+                    if (level === 'superior') {
+                        triggerConfetti();
+                    } else if (level === 'alto') {
+                        triggerConfetti(0.5);
+                    }
+                    applyUI();
+                    actualizarBadgesEvidenciasEstudiante();
+                }, 500);
+
+                alert(`🎉 ¡Excelente! Has completado todos los requisitos del Reto ${level === 'basico' ? 'Básico' : (level === 'alto' ? 'Alto' : 'Superior')}. Se ha desbloqueado el siguiente nivel.`);
+            }
+        }
+    }
+
+    function previewEvidenciaPanelPhoto(event, level) {
         const file = event.target.files[0];
         if (!file) return;
+        
         const reader = new FileReader();
         reader.onload = function(e) {
-            const container = document.getElementById('screenshot-preview-container');
-            const img = document.getElementById('screenshot-preview-img');
+            const img = new Image();
+            img.onload = function() {
+                // Redimensionar a un tamaño maximo de 800px para ahorrar espacio
+                const MAX_WIDTH = 800;
+                const MAX_HEIGHT = 800;
+                let width = img.width;
+                let height = img.height;
+
+                if (width > height) {
+                    if (width > MAX_WIDTH) {
+                        height *= MAX_WIDTH / width;
+                        width = MAX_WIDTH;
+                    }
+                } else {
+                    if (height > MAX_HEIGHT) {
+                        width *= MAX_HEIGHT / height;
+                        height = MAX_HEIGHT;
+                    }
+                }
+
+                const canvas = document.createElement('canvas');
+                canvas.width = width;
+                canvas.height = height;
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(img, 0, 0, width, height);
+
+                // Exportar como JPEG de calidad 0.7 (formato muy liviano)
+                const compressedBase64 = canvas.toDataURL('image/jpeg', 0.7);
+
+                const prevBox = document.getElementById(`ev-panel-photo-preview-box-${level}`);
+                const imgEl = document.getElementById(`ev-panel-photo-preview-img-${level}`);
+                if (imgEl) imgEl.src = compressedBase64;
+                if (prevBox) prevBox.style.display = 'block';
+            };
             img.src = e.target.result;
-            container.style.display = 'block';
         };
         reader.readAsDataURL(file);
     }
 
-    function cargarEvidenciaEstudiante() {
+    function enviarEvidenciaPanel(level, tipo) {
         if (!user || user.rol !== 'estudiante') return;
-        const w = document.getElementById('week-select') ? document.getElementById('week-select').value : null;
-        if (!w) return;
+        const weekSel = document.getElementById('week-select');
+        const w = weekSel ? weekSel.value : 1;
 
-        const infoBox = document.getElementById('evidencia-enviada-info');
-        const formBox = document.getElementById('form-evidencia-wokwi');
-        if (!infoBox || !formBox) return;
-
-        const evidencia = (user.progress[w] && user.progress[w].evidencia) ? user.progress[w].evidencia : null;
-
-        if (evidencia) {
-            infoBox.style.display = 'block';
-            formBox.style.display = 'none';
-            const contenido = document.getElementById('evidencia-display-contenido');
-            if (evidencia.tipo === 'url') {
-                contenido.innerHTML = `<div style="font-size:0.85rem;">🔗 <strong>URL de Wokwi:</strong><br><a href="${evidencia.valor}" target="_blank" rel="noopener">${evidencia.valor}</a></div>`;
-            } else if (evidencia.tipo === 'screenshot') {
-                contenido.innerHTML = `<div style="font-size:0.85rem;">📷 <strong>Captura de Pantalla:</strong><br><img src="${evidencia.valor}" alt="Captura" style="max-width:100%; max-height:200px; border-radius:6px; margin-top:8px;"></div>`;
-            }
-        } else {
-            infoBox.style.display = 'none';
-            formBox.style.display = 'block';
+        const periodoActual = 'P1';
+        if (estaPeriodoBloqueado(periodoActual)) {
+            playSound('error');
+            alert(`🔒 Las entregas para este periodo están BLOQUEADAS por el docente.`);
+            return;
         }
-    }
-
-    function mostrarFormEvidencia(mostrar) {
-        const formBox = document.getElementById('form-evidencia-wokwi');
-        if (formBox) formBox.style.display = mostrar ? 'block' : 'none';
-    }
-
-    function enviarEvidenciaWokwi() {
-        if (!user || user.rol !== 'estudiante') return;
-        const w = document.getElementById('week-select').value;
 
         let evidenciaData = null;
-
-        if (evidenciaTabActual === 'url') {
-            const url = document.getElementById('evidencia-url-input').value.trim();
-            if (!url) { alert('❌ Por favor, ingresa una URL válida de Wokwi.'); return; }
-            if (!url.startsWith('http')) { alert('❌ La URL no parece válida. Asegúrate de que empiece con https://'); return; }
-            evidenciaData = { tipo: 'url', valor: url };
-        } else {
-            const imgEl = document.getElementById('screenshot-preview-img');
-            if (!imgEl || !imgEl.src || imgEl.src === window.location.href) {
-                alert('❌ Por favor, selecciona una imagen de captura de pantalla.'); return;
-            }
-            const base64 = imgEl.src;
-            if (base64.length > 1500000) { // ~1.5MB limit
-                alert('⚠️ La imagen es demasiado grande. Por favor usa una captura más pequeña (< 1MB).');
+        if (tipo === 'url') {
+            const inputId = `ev-url-${level}`;
+            const url = (document.getElementById(inputId) ? document.getElementById(inputId).value : '').trim();
+            if (!url || !url.startsWith('http')) {
+                alert('❌ Ingresa una URL válida de Wokwi (debe comenzar con http/https).');
                 return;
             }
-            evidenciaData = { tipo: 'photo', valor: base64 };
+            evidenciaData = { tipo: 'url', valor: url };
+        } else {
+            const imgEl = document.getElementById(`ev-panel-photo-preview-img-${level}`);
+            if (!imgEl || !imgEl.src || imgEl.src === window.location.href || imgEl.src.length < 100) {
+                alert('❌ Selecciona primero la foto o captura del circuito.');
+                return;
+            }
+            evidenciaData = { tipo: 'photo', valor: imgEl.src };
         }
 
-        // Agregar timestamp y datos del estudiante
         evidenciaData.timestamp = new Date().toISOString();
         evidenciaData.semana = w;
+        evidenciaData.nivel = level;
         evidenciaData.estudianteEmail = user.email;
         evidenciaData.estudianteNombre = `${user.nombres || ''} ${user.apellidos || ''}`.trim();
         evidenciaData.grado = user.grado || 'N/A';
         evidenciaData.materia = user.materia || 'Autotrónica';
 
-        // Guardar en progress del usuario
+        const docId = `${user.email.toLowerCase()}_s${w}_${level}_${tipo}`;
         if (!user.progress[w]) user.progress[w] = { lvl: 0, lives: 3 };
-        user.progress[w].evidencia = evidenciaData;
 
-        // Guardar en Firestore (colección principal del estudiante)
-        const btnEnviar = document.querySelector('.btn-send-evidencia');
-        if (btnEnviar) { btnEnviar.disabled = true; btnEnviar.innerText = '⏳ Enviando...'; }
-
-                // También guardar en colección separada de evidencias para acceso del docente
-        const evidenciaId = `${user.email.toLowerCase()}_s${w}_${evidenciaData.tipo}`;
-        firestore.collection("evidencias_autotronica").doc(evidenciaId).set(evidenciaData)
-        .then(() => {
-            return firestore.collection("estudiantes_autotronica").doc(user.email).update({
-                progress: user.progress
-            });
-        })
-        .then(() => {
+        Promise.all([
+            firestore.collection('evidencias_autotronica').doc(docId).set(evidenciaData),
+            firestore.collection('estudiantes_autotronica').doc(user.email).update({
+                [`progress.${w}.evidencia_${level}_${tipo}`]: evidenciaData
+            })
+        ]).then(() => {
             playSound('success');
-            alert('🎉 Evidencia enviada con éxito al docente.');
-            if (btnEnviar) { btnEnviar.disabled = false; btnEnviar.innerText = '📤 Enviar Evidencia'; }
-            cargarEvidenciaEstudiante();
-        })
-        .catch(err => {
+            
+            // Actualizar localmente el progreso
+            if (!user.progress[w]) user.progress[w] = {};
+            user.progress[w][`evidencia_${level}_${tipo}`] = evidenciaData;
+            
+            actualizarBadgesEvidenciasEstudiante();
+
+            if (typeof checkLevelAdvance === 'function') {
+                checkLevelAdvance(w, level);
+            }
+
+            const t = document.getElementById('toast-msg');
+            if (t) {
+                t.innerText = tipo === 'url' ? '✅ URL de Wokwi entregada al docente' : '✅ Foto del circuito entregada al docente';
+                t.style.display = 'block';
+                setTimeout(() => { t.style.display = 'none'; }, 3000);
+            }
+            alert(`✅ Evidencia (${tipo.toUpperCase()}) del Reto ${level.toUpperCase()} enviada exitosamente al docente.`);
+        }).catch(err => {
             playSound('error');
-            alert('Error al enviar evidencia: ' + err.message);
-            if (btnEnviar) { btnEnviar.disabled = false; btnEnviar.innerText = '📤 Enviar Evidencia'; }
+            alert('❌ Error al enviar evidencia: ' + err.message);
         });
     }
 
@@ -5331,6 +5947,18 @@ function cargarClasesDocente() {
             return;
         }
 
+        let headerSemanasHtml = '';
+        for (let w = 1; w <= 10; w++) {
+            headerSemanasHtml += `
+                <th class="py-2">
+                    <div class="d-flex flex-column align-items-center gap-1">
+                        <span>S${w}</span>
+                        <button class="btn btn-warning py-0 px-1 border-0 fw-bold shadow-sm" style="font-size:0.65rem;" onclick="abrirModalCalificacionMasivaEvidencias(${w})" title="Calificar masivamente la Semana ${w}">⭐</button>
+                    </div>
+                </th>
+            `;
+        }
+
         // Construir tabla compacta
         let htmlTable = `
             <div class="col-12">
@@ -5341,16 +5969,7 @@ function cargarClasesDocente() {
                                 <tr>
                                     <th class="text-start" style="min-width: 200px;">Estudiante / Grupo</th>
                                     <th>Grado</th>
-                                    <th>S1</th>
-                                    <th>S2</th>
-                                    <th>S3</th>
-                                    <th>S4</th>
-                                    <th>S5</th>
-                                    <th>S6</th>
-                                    <th>S7</th>
-                                    <th>S8</th>
-                                    <th>S9</th>
-                                    <th>S10</th>
+                                    ${headerSemanasHtml}
                                 </tr>
                             </thead>
                             <tbody>
@@ -5382,29 +6001,42 @@ function cargarClasesDocente() {
                     </td>
             `;
 
+            // Obtener periodo de calif-periodo-filter para cruzar las clases habilitadas en este periodo
+            const periodoFilter = document.getElementById('calif-periodo-filter') ? document.getElementById('calif-periodo-filter').value : 'P1';
+            const currentPeriod = (periodoFilter || 'P1').toUpperCase();
+            const gradoEstudiante = est.grado || '';
+            const keyPeriodo = `${gradoEstudiante}_${currentPeriod}`;
+            const clasesHabilitadasG = clasesGradosCache[keyPeriodo] || clasesGradosCache[gradoEstudiante] || {};
+
             // Renderizar el estado de entrega para las 10 semanas
             for (let w = 1; w <= 10; w++) {
-                // Si hay filtro de semana activo y no coincide con la semana actual, desvanecer
-                const opacity = (filtroSemana && String(filtroSemana) !== String(w)) ? 'opacity: 0.2;' : '';
+                // Verificar si la semana está activa por el docente para el grado de este estudiante en este periodo
+                const isWeekActive = clasesHabilitadasG[String(w)] === true;
 
-                // Buscar evidencias de este estudiante para esta semana
-                const evs = todasLasEvidencias.filter(e => (e.estudianteEmail || '').toLowerCase() === studentEmail && String(e.semana) === String(w));
-                const tieneUrl = evs.some(e => e.tipo === 'url');
-                const tienePhoto = evs.some(e => (e.tipo === 'photo' || e.tipo === 'foto_real' || e.tipo === 'screenshot'));
-
-                let badgeHtml = '<span class="text-muted">–</span>';
-                if (tieneUrl && tienePhoto) {
-                    badgeHtml = `<button class="btn btn-sm btn-success p-1" style="font-size: 0.7rem; width: 42px;" onclick="verDetallesEvidenciasSemana('${est.email}', ${w})" title="URL y Captura de Circuito entregadas">✔ 🔗📷</button>`;
-                } else if (tieneUrl) {
-                    badgeHtml = `<button class="btn btn-sm btn-primary p-1" style="font-size: 0.7rem; width: 42px;" onclick="verDetallesEvidenciasSemana('${est.email}', ${w})" title="Simulación Wokwi entregada">🔗</button>`;
-                } else if (tienePhoto) {
-                    badgeHtml = `<button class="btn btn-sm btn-warning text-dark p-1" style="font-size: 0.7rem; width: 42px;" onclick="verDetallesEvidenciasSemana('${est.email}', ${w})" title="Circuito Real entregado">📷</button>`;
-                } else {
-                    // Botón para permitir calificar/ver detalles aun sin entregas
-                    badgeHtml = `<button class="btn btn-sm btn-outline-secondary p-1 border-0 text-muted" style="font-size: 0.7rem; width: 42px;" onclick="verDetallesEvidenciasSemana('${est.email}', ${w})" title="Sin entregas - Hacer clic para calificar">-</button>`;
+                // Si hay filtro de semana activo y no coincide con la semana actual, desvanecer.
+                // Si la semana no está habilitada para el grado en este periodo, desvanecer y desactivar interacción.
+                let styleStr = '';
+                if (filtroSemana && String(filtroSemana) !== String(w)) {
+                    styleStr = 'opacity: 0.15;';
+                } else if (!isWeekActive) {
+                    styleStr = 'opacity: 0.12; filter: grayscale(100%); pointer-events: none;';
                 }
 
-                htmlTable += `<td style="${opacity}">${badgeHtml}</td>`;
+                // Buscar evidencias y progreso del estudiante para esta semana
+                const evs = todasLasEvidencias.filter(e => (e.estudianteEmail || '').toLowerCase() === studentEmail && String(e.semana) === String(w));
+                const progressW = (est.progress && est.progress[w]) ? est.progress[w] : {};
+                
+                const tieneBasico = evs.some(e => e.nivel === 'basico') || progressW.code_completed_basico || progressW.evidencia_basico_url || progressW.evidencia_basico_photo;
+                const tieneAlto = evs.some(e => e.nivel === 'alto') || progressW.code_completed_alto || progressW.evidencia_alto_url || progressW.evidencia_alto_photo;
+                const tieneSuperior = evs.some(e => e.nivel === 'superior') || progressW.code_completed_superior || progressW.evidencia_superior_url || progressW.evidencia_superior_photo;
+                
+                const indB = tieneBasico ? '<span style="color:#00d2ff; font-weight:bold; font-size:1.1rem; line-height:1; vertical-align:middle;" title="Básico: Registrado">●</span>' : '<span style="color:#8b949e; opacity:0.35; font-size:1.1rem; line-height:1; vertical-align:middle;" title="Básico: Pendiente">○</span>';
+                const indA = tieneAlto ? '<span style="color:#ffaa00; font-weight:bold; font-size:1.1rem; line-height:1; vertical-align:middle;" title="Alto: Registrado">●</span>' : '<span style="color:#8b949e; opacity:0.35; font-size:1.1rem; line-height:1; vertical-align:middle;" title="Alto: Pendiente">○</span>';
+                const indS = tieneSuperior ? '<span style="color:#ff3b30; font-weight:bold; font-size:1.1rem; line-height:1; vertical-align:middle;" title="Superior: Registrado">●</span>' : '<span style="color:#8b949e; opacity:0.35; font-size:1.1rem; line-height:1; vertical-align:middle;" title="Superior: Pendiente">○</span>';
+
+                const badgeHtml = `<button class="btn btn-dark btn-sm p-1 border border-secondary d-inline-flex align-items-center justify-content-center gap-1 shadow-sm" style="background:#0d1117; cursor:pointer;" onclick="verDetallesEvidenciasSemana('${est.email}', ${w})" title="Ver detalles, estado y fechas de entrega (Semana ${w})">${indB}${indA}${indS}</button>`;
+
+                htmlTable += `<td style="${styleStr}">${badgeHtml}</td>`;
             }
 
             htmlTable += `</tr>`;
@@ -5437,10 +6069,8 @@ function cargarClasesDocente() {
         const body = document.getElementById('ver-evidencia-body');
         if (titulo) titulo.innerText = `🔍 Calificar y Revisar: ${est.nombres} — Semana ${semana}`;
 
-        // Buscar evidencias
+        // Buscar evidencias de este estudiante para esta semana
         const evs = todasLasEvidencias.filter(e => (e.estudianteEmail || '').toLowerCase() === email.toLowerCase() && String(e.semana) === String(semana));
-        const urlEv = evs.find(e => e.tipo === 'url');
-        const photoEv = evs.find(e => (e.tipo === 'photo' || e.tipo === 'foto_real' || e.tipo === 'screenshot'));
 
         // Buscar nota actual del Hacer en calificaciones
         const periodoFilter = document.getElementById('calif-periodo-filter') ? document.getElementById('calif-periodo-filter').value : 'p1';
@@ -5461,38 +6091,61 @@ function cargarClasesDocente() {
             `;
         }
 
-        let mediaHtml = '';
-        if (urlEv) {
-            const timeStr = urlEv.timestamp ? new Date(urlEv.timestamp).toLocaleString('es-CO', { dateStyle: 'medium', timeStyle: 'medium' }) : 'Sin fecha registrada';
+        let mediaHtml = '<div class="d-flex flex-column gap-3">';
+        const levels = ['basico', 'alto', 'superior'];
+        const progressSemana = (est.progress && est.progress[semana]) ? est.progress[semana] : {};
+
+        levels.forEach(lvl => {
+            const cfgName = lvl === 'basico' ? '🔵 Reto Básico (Simulación 5V)' : (lvl === 'alto' ? '🟠 Reto Alto (Modificación Avanzada)' : '🔴 Reto Superior (Integración 12V Real)');
+            const cfgColor = lvl === 'basico' ? 'info' : (lvl === 'alto' ? 'warning' : 'danger');
+
+            // 1. Lógica de Código
+            const codeCompleted = !!progressSemana[`code_completed_${lvl}`];
+            const codeTime = progressSemana[`code_completed_time_${lvl}`];
+            const codeTimeStr = codeTime ? new Date(codeTime).toLocaleString('es-CO') : (codeCompleted ? 'Completado (Sin fecha registrada)' : 'Pendiente');
+
+            // 2. URL
+            const urlEv = progressSemana[`evidencia_${lvl}_url`];
+            const urlTimeStr = (urlEv && urlEv.timestamp) ? new Date(urlEv.timestamp).toLocaleString('es-CO') : 'No enviado';
+
+            // 3. Foto
+            const photoEv = progressSemana[`evidencia_${lvl}_photo`];
+            const photoTimeStr = (photoEv && photoEv.timestamp) ? new Date(photoEv.timestamp).toLocaleString('es-CO') : 'No enviado';
+
             mediaHtml += `
-                <div class="mb-3 p-3 rounded shadow-sm" style="background:#0d1117; border:1px solid var(--border-color);">
-                    <div class="d-flex justify-content-between align-items-center mb-2">
-                        <span class="text-muted small fw-bold">🔗 Simulación en Wokwi (Semana ${semana}):</span>
-                        <span class="badge bg-black text-info border border-info px-2 py-1 small">📅 Registrado: ${timeStr}</span>
+                <div class="p-3 rounded bg-black bg-opacity-40 border border-${cfgColor} mb-2">
+                    <h6 class="text-${cfgColor} fw-bold mb-2">${cfgName}</h6>
+                    
+                    <div class="d-flex flex-column gap-2" style="font-size:0.82rem;">
+                        <div class="d-flex align-items-center justify-content-between p-2 rounded bg-dark">
+                            <span>🔌 <b>Lógica Eléctrica (Flasheo):</b></span>
+                            <span class="badge ${codeCompleted ? 'bg-success text-white' : 'bg-secondary text-muted'}">${codeCompleted ? '✅ ' + codeTimeStr : '❌ ' + codeTimeStr}</span>
+                        </div>
+                        
+                        <div class="d-flex flex-column gap-1 p-2 rounded bg-dark">
+                            <div class="d-flex align-items-center justify-content-between">
+                                <span>🚀 <b>Simulación Wokwi (URL):</b></span>
+                                <span class="badge ${urlEv ? 'bg-success text-white' : 'bg-secondary text-muted'}">${urlEv ? '✅ ' + urlTimeStr : '❌ ' + urlTimeStr}</span>
+                            </div>
+                            ${urlEv ? `<a href="${urlEv.valor}" target="_blank" class="fw-bold text-info text-decoration-none small mt-1" style="word-break:break-all;">🔗 Abrir Enlace de Simulación</a>` : ''}
+                        </div>
+
+                        <div class="d-flex flex-column gap-1 p-2 rounded bg-dark">
+                            <div class="d-flex align-items-center justify-content-between">
+                                <span>📸 <b>Circuito Físico (Hardware):</b></span>
+                                <span class="badge ${photoEv ? 'bg-success text-white' : 'bg-secondary text-muted'}">${photoEv ? '✅ ' + photoTimeStr : '❌ ' + photoTimeStr}</span>
+                            </div>
+                            ${photoEv ? `
+                                <div class="text-center mt-2">
+                                    <img src="${photoEv.valor}" alt="Circuito Físico" style="max-height: 180px; border-radius: 6px; max-width: 100%; object-fit: contain;">
+                                </div>
+                            ` : ''}
+                        </div>
                     </div>
-                    <a href="${urlEv.valor}" target="_blank" class="fw-bold text-info text-decoration-none" style="word-break:break-all;">🚀 Abrir Simulación en Wokwi</a>
                 </div>
             `;
-        }
-        if (photoEv) {
-            const timeStrPhoto = photoEv.timestamp ? new Date(photoEv.timestamp).toLocaleString('es-CO', { dateStyle: 'medium', timeStyle: 'medium' }) : 'Sin fecha registrada';
-            mediaHtml += `
-                <div class="mb-3 text-center p-3 rounded shadow-sm" style="background:#0d1117; border:1px solid var(--border-color);">
-                    <div class="d-flex justify-content-between align-items-center mb-2 text-start">
-                        <span class="text-muted small fw-bold">📷 Captura de Circuito Real (Semana ${semana}):</span>
-                        <span class="badge bg-black text-warning border border-warning px-2 py-1 small">📅 Subido: ${timeStrPhoto}</span>
-                    </div>
-                    <img src="${photoEv.valor}" alt="Circuito Real" style="max-height: 280px; border-radius: 6px; max-width: 100%; object-fit: contain;">
-                </div>
-            `;
-        }
-        if (!urlEv && !photoEv) {
-            mediaHtml = `
-                <div class="alert alert-secondary py-3 text-center text-muted border-secondary bg-black bg-opacity-20 mb-3">
-                    📭 Estudiante no ha enviado entregas para la Semana ${semana}.
-                </div>
-            `;
-        }
+        });
+        mediaHtml += '</div>';
 
         let formHtml = `
             ${infoGrupoHtml}
@@ -5515,6 +6168,11 @@ function cargarClasesDocente() {
                     </div>` : ''}
                     <div class="col-12 mt-3">
                         <button class="btn btn-success btn-sm w-100 fw-bold" onclick="guardarNotaEvidenciaRapidaCompleta('${email}', ${semana}, ${esLider})">💾 Guardar Calificación</button>
+                    </div>
+                    <div class="col-12 mt-2">
+                        <button class="btn btn-outline-danger btn-sm w-100 fw-bold d-flex align-items-center justify-content-center gap-1" onclick="reiniciarProgresoSemanaIndividual('${email}', ${semana})">
+                            🔄 Reiniciar Progreso de esta Semana
+                        </button>
                     </div>
                 </div>
             </div>
@@ -5608,11 +6266,160 @@ function guardarNotaEvidenciaRapida(email, inputId) {
         });
     }
 
+    function reiniciarProgresoSemanaIndividual(email, semana) {
+        if (!confirm(`⚠️ ¿Estás seguro de REINICIAR COMPLETAMENTE el progreso de la Semana ${semana} para el estudiante con correo ${email}?\n\nEsto borrará:\n- Códigos validados (Flasheos de ECU)\n- Intentos fallidos y vidas\n- Todos los enlaces y fotos de evidencias subidas para esta semana.\n\nEsta acción es irreversible.`)) {
+            return;
+        }
+
+        const est = estudiantesCache.find(e => e.email.toLowerCase() === email.toLowerCase());
+        if (!est) {
+            alert("❌ Estudiante no encontrado en caché.");
+            return;
+        }
+
+        const promesas = [];
+        const levels = ['basico', 'alto', 'superior'];
+        const tipos = ['url', 'photo'];
+        
+        levels.forEach(lvl => {
+            tipos.forEach(tipo => {
+                const docId = `${email.toLowerCase()}_s${semana}_${lvl}_${tipo}`;
+                promesas.push(
+                    firestore.collection('evidencias_autotronica').doc(docId).delete().catch(() => null)
+                );
+            });
+        });
+
+        if (est.progress && est.progress[semana]) {
+            delete est.progress[semana];
+        }
+
+        promesas.push(
+            firestore.collection('estudiantes_autotronica').doc(email.toLowerCase()).set({
+                progress: est.progress || {}
+            }, { merge: true }).catch(() => null)
+        );
+
+        Promise.all(promesas).then(() => {
+            playSound('success');
+            alert(`✅ El progreso de la Semana ${semana} para ${est.nombres} ha sido restablecido con éxito.`);
+            if (modalVerEvidenciaInstance) modalVerEvidenciaInstance.hide();
+            
+            cargarEvidenciasDocente();
+            cargarEstudiantesDocente();
+        }).catch(err => {
+            playSound('error');
+            alert("Error al reiniciar progreso: " + err.message);
+        });
+    }
+
+    let modalReinicioMasivoProgreso = null;
+    function abrirModalReinicioMasivoSemanas() {
+        if (!modalReinicioMasivoProgreso) {
+            const el = document.getElementById('modal-reinicio-masivo-progreso');
+            if (el) modalReinicioMasivoProgreso = new bootstrap.Modal(el);
+        }
+        
+        const selectGradoOrigen = document.getElementById('evidencia-filtro-grado');
+        const selectGradoDest = document.getElementById('reinicio-masivo-grado');
+        if (selectGradoOrigen && selectGradoDest) {
+            selectGradoDest.innerHTML = selectGradoOrigen.innerHTML;
+        }
+
+        if (modalReinicioMasivoProgreso) modalReinicioMasivoProgreso.show();
+    }
+
+    function ejecutarReinicioMasivoSemanas() {
+        const grado = document.getElementById('reinicio-masivo-grado').value;
+        const semana = parseInt(document.getElementById('reinicio-masivo-semana').value);
+        const tipo = document.getElementById('reinicio-masivo-tipo').value;
+
+        if (!grado) {
+            alert("❌ Selecciona un grado válido.");
+            return;
+        }
+
+        let estudiantesFiltrados = estudiantesCache.filter(est => {
+            if (grado !== 'todos' && est.grado !== grado) return false;
+            return true;
+        });
+
+        if (estudiantesFiltrados.length === 0) {
+            alert("❌ No hay estudiantes en el grado seleccionado para reiniciar.");
+            return;
+        }
+
+        const confirmMsg = tipo === 'completo' 
+            ? `⚠️ ¿Estás seguro de REINICIAR COMPLETAMENTE el progreso de la Semana ${semana} para los ${estudiantesFiltrados.length} estudiantes del grado: ${grado === 'todos' ? 'Todos los Grados' : grado}?\n\nEsta acción borrará archivos y URL subidas de manera permanente.`
+            : `⚠️ ¿Estás seguro de restablecer las vidas e intentos de la Semana ${semana} para los ${estudiantesFiltrados.length} estudiantes del grado: ${grado === 'todos' ? 'Todos los Grados' : grado}?`;
+
+        if (!confirm(confirmMsg)) return;
+
+        const promesas = [];
+        const levels = ['basico', 'alto', 'superior'];
+        const tiposEv = ['url', 'photo'];
+
+        estudiantesFiltrados.forEach(est => {
+            const email = (est.email || '').toLowerCase();
+            if (!email) return;
+
+            if (tipo === 'completo') {
+                levels.forEach(lvl => {
+                    tiposEv.forEach(tEv => {
+                        const docId = `${email}_s${semana}_${lvl}_${tEv}`;
+                        promesas.push(
+                            firestore.collection('evidencias_autotronica').doc(docId).delete().catch(() => null)
+                        );
+                    });
+                });
+
+                if (est.progress && est.progress[semana]) {
+                    delete est.progress[semana];
+                }
+                promesas.push(
+                    firestore.collection('estudiantes_autotronica').doc(email).set({
+                        progress: est.progress || {}
+                    }, { merge: true }).catch(() => null)
+                );
+            } else {
+                if (!est.progress) est.progress = {};
+                est.progress[semana] = { lvl: 0, lives: 3 };
+                
+                promesas.push(
+                    firestore.collection('estudiantes_autotronica').doc(email).set({
+                        progress: est.progress
+                    }, { merge: true }).catch(() => null)
+                );
+            }
+        });
+
+        Promise.all(promesas).then(() => {
+            playSound('success');
+            if (modalReinicioMasivoProgreso) modalReinicioMasivoProgreso.hide();
+            alert(`✅ Se completó el reinicio masivo de la Semana ${semana} para ${estudiantesFiltrados.length} estudiantes.`);
+            
+            if (typeof registrarAuditoria === 'function') {
+                registrarAuditoria(`Reinicio Masivo Semana ${semana} (${tipo}) para grado ${grado}`);
+            }
+
+            cargarEvidenciasDocente();
+            cargarEstudiantesDocente();
+        }).catch(err => {
+            playSound('error');
+            alert("Error al realizar el reinicio masivo: " + err.message);
+        });
+    }
+
     // ------ CALIFICACIÓN MASIVA DE EVIDENCIAS Y TRABAJO EN TALLER ------
-    function abrirModalCalificacionMasivaEvidencias() {
+    // ------ CALIFICACIÓN MASIVA DE EVIDENCIAS Y TRABAJO EN TALLER ------
+    function abrirModalCalificacionMasivaEvidencias(semana) {
         if (!modalCalificacionMasivaEvidencias) {
             const el = document.getElementById('modal-calificacion-masiva-evidencias');
             if (el) modalCalificacionMasivaEvidencias = new bootstrap.Modal(el);
+        }
+        const selectSemana = document.getElementById('nota-masiva-semana');
+        if (selectSemana) {
+            selectSemana.value = semana ? String(semana) : 'todas';
         }
         if (modalCalificacionMasivaEvidencias) modalCalificacionMasivaEvidencias.show();
     }
@@ -5620,6 +6427,7 @@ function guardarNotaEvidenciaRapida(email, inputId) {
     function ejecutarCalificacionMasivaEvidencias() {
         const nota = parseFloat(document.getElementById('nota-masiva-valor').value);
         const criterio = document.getElementById('nota-masiva-criterio').value;
+        const semanaSel = document.getElementById('nota-masiva-semana') ? document.getElementById('nota-masiva-semana').value : 'todas';
 
         if (isNaN(nota) || nota < 1.0 || nota > 5.0) {
             alert("❌ Ingresa una nota general válida entre 1.0 y 5.0.");
@@ -5643,7 +6451,11 @@ function guardarNotaEvidenciaRapida(email, inputId) {
 
         if (criterio === 'con_ambas_evidencias' || criterio === 'con_al_menos_una') {
             estudiantesTarget = estudiantesTarget.filter(est => {
-                const evsEstudiante = todasLasEvidencias.filter(ev => (ev.estudianteEmail || '').toLowerCase() === est.email.toLowerCase());
+                const evsEstudiante = todasLasEvidencias.filter(ev => {
+                    const matchEmail = (ev.estudianteEmail || '').toLowerCase() === est.email.toLowerCase();
+                    const matchSemana = semanaSel === 'todas' || String(ev.semana) === String(semanaSel);
+                    return matchEmail && matchSemana;
+                });
                 const tieneUrl = evsEstudiante.some(ev => ev.tipo === 'url');
                 const tienePhoto = evsEstudiante.some(ev => (ev.tipo === 'photo' || ev.tipo === 'foto_real' || ev.tipo === 'screenshot'));
 
@@ -5658,7 +6470,8 @@ function guardarNotaEvidenciaRapida(email, inputId) {
             return;
         }
 
-        if (!confirm(`¿Estás seguro de asignar la nota masiva ${nota.toFixed(1)} en el Hacer a los ${estudiantesTarget.length} estudiantes seleccionados?`)) {
+        const semanaTexto = semanaSel === 'todas' ? 'TODAS las Semanas' : `Semana ${semanaSel}`;
+        if (!confirm(`¿Estás seguro de asignar la nota masiva ${nota.toFixed(1)} en el Hacer para ${semanaTexto} a los ${estudiantesTarget.length} estudiantes seleccionados?`)) {
             return;
         }
 
@@ -5667,6 +6480,8 @@ function guardarNotaEvidenciaRapida(email, inputId) {
 
         estudiantesTarget.forEach(est => {
             const key = `${est.email.toLowerCase()}_${periodoFilter}`;
+            
+            // Actualizar nota en calificaciones
             promesas.push(
                 firestore.collection("calificaciones_autotronica").doc(key).set({
                     email: est.email.toLowerCase(),
@@ -5675,17 +6490,37 @@ function guardarNotaEvidenciaRapida(email, inputId) {
                     fechaActualizacion: new Date().toISOString()
                 }, { merge: true })
             );
+
+            // Si es para semanas específicas o todas, actualizar el progreso de nivel en estudiantes_autotronica
+            if (!est.progress) est.progress = {};
+            const semanasAfectadas = semanaSel === 'todas' ? [1,2,3,4,5,6,7,8,9,10] : [parseInt(semanaSel)];
+            
+            semanasAfectadas.forEach(w => {
+                if (!est.progress[w]) est.progress[w] = { lvl: 0, lives: 3 };
+                if (nota >= 4.0) {
+                    est.progress[w].lvl = 3;
+                } else if (nota >= 3.0) {
+                    est.progress[w].lvl = 2;
+                }
+            });
+
+            promesas.push(
+                firestore.collection("estudiantes_autotronica").doc(est.email).update({
+                    progress: est.progress
+                }).catch(e => console.warn(e))
+            );
         });
 
         Promise.all(promesas).then(() => {
             playSound('success');
             if (modalCalificacionMasivaEvidencias) modalCalificacionMasivaEvidencias.hide();
-            alert(`✅ Se asignó la nota masiva ${nota.toFixed(1)} exitosamente a ${estudiantesTarget.length} estudiantes.`);
+            alert(`✅ Se asignó la nota masiva ${nota.toFixed(1)} exitosamente a ${estudiantesTarget.length} estudiantes para ${semanaTexto}.`);
             if (typeof registrarAuditoria === 'function') {
-                registrarAuditoria(`Asignación Masiva de Nota (${nota.toFixed(1)}) a ${estudiantesTarget.length} estudiantes`);
+                registrarAuditoria(`Calificación Masiva en ${semanaTexto}: Nota=${nota.toFixed(1)} a ${estudiantesTarget.length} estudiantes`);
             }
-            cargarCalificacionesDocente();
+            renderizarCalificacionesDocente();
             renderizarEvidenciasDocente();
+            actualizarKPIsDashboards();
         }).catch(err => {
             playSound('error');
             alert("Error al aplicar notas masivas: " + err.message);
@@ -5792,6 +6627,7 @@ function guardarNotaEvidenciaRapida(email, inputId) {
 
     function mostrarCursosClassroom() {
         initModalClassroomInstance();
+        if (typeof poblarDatalistGradosDocente === 'function') poblarDatalistGradosDocente();
         
         const loadingEl = document.getElementById('loading-courses');
         const coursesContainer = document.getElementById('courses-container');
@@ -6037,7 +6873,7 @@ function guardarNotaEvidenciaRapida(email, inputId) {
         setInterval(draw, 33);
     }
 
-    function calcularNotaPeriodoEstudiante(estudiante) {
+    function calcularNotaPeriodoEstudiante(estudiante, periodoOpcional) {
         if (!configuracionAcademica) return { notaFinal: 1.0, detalleSemanas: [] };
 
         const comps = configuracionAcademica.componentes || { saber: 30, hacer: 40, ser: 30 };
@@ -6046,7 +6882,10 @@ function guardarNotaEvidenciaRapida(email, inputId) {
         if (user && user.rol === "estudiante") {
             clasesHabilitadas = clasesActivasEstudiante;
         } else {
-            clasesHabilitadas = clasesGradosCache[estudiante.grado] || {};
+            const pSel = periodoOpcional || (document.getElementById('calif-periodo-filter') ? document.getElementById('calif-periodo-filter').value : 'P1');
+            const currentPeriod = (pSel || 'P1').toUpperCase();
+            const keyPeriodo = `${estudiante.grado || ''}_${currentPeriod}`;
+            clasesHabilitadas = clasesGradosCache[keyPeriodo] || clasesGradosCache[estudiante.grado] || {};
         }
 
         let sumatoriaSemanas = 0;
