@@ -2068,22 +2068,38 @@
                 </div>
                 <div class="modal-body">
                     <div class="p-3 mb-3 rounded bg-black border border-warning">
-                        <h6 class="text-warning mb-2 fw-bold d-flex align-items-center gap-1">
-                            <span>🔓</span> Habilitación del SER (Autoevaluación / Coevaluación)
-                        </h6>
-                        <div class="d-flex flex-column gap-2">
-                            <div class="form-check form-switch">
-                                <input class="form-check-input" type="checkbox" id="sorteo-switch-auto-ser" onchange="guardarEstadoEvaluacionSerDesdeSwitch()">
-                                <label class="form-check-label text-white small fw-bold" for="sorteo-switch-auto-ser">
-                                    🙋‍♂️ Habilitar Autoevaluación del SER (Estudiantes)
-                                </label>
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <h6 class="text-warning mb-0 fw-bold d-flex align-items-center gap-1">
+                                <span>🔓</span> Habilitación del SER (Autoevaluación / Coevaluación)
+                            </h6>
+                            <button type="button" class="btn btn-outline-danger btn-sm py-0 px-2 fw-bold" style="font-size: 0.75rem;" onclick="resetearEstadoEvaluacionSer()" title="Desactivar y reiniciar estados">
+                                🔄 Resetear
+                            </button>
+                        </div>
+                        <div class="d-flex flex-column gap-2 mt-2">
+                            <div class="d-flex align-items-center justify-content-between p-2 rounded bg-dark border border-secondary">
+                                <div class="form-check form-switch mb-0">
+                                    <input class="form-check-input" type="checkbox" id="sorteo-switch-auto-ser" onchange="actualizarBadgesServicioSer(); guardarEstadoEvaluacionSerDesdeSwitch(false)">
+                                    <label class="form-check-label text-white small fw-bold" for="sorteo-switch-auto-ser">
+                                        🙋‍♂️ Autoevaluación del SER (Estudiantes)
+                                    </label>
+                                </div>
+                                <span id="sorteo-badge-auto-ser" class="badge bg-secondary small">DESACTIVADO 🔒</span>
                             </div>
-                            <div class="form-check form-switch">
-                                <input class="form-check-input" type="checkbox" id="sorteo-switch-coe-ser" onchange="guardarEstadoEvaluacionSerDesdeSwitch()">
-                                <label class="form-check-label text-white small fw-bold" for="sorteo-switch-coe-ser">
-                                    👥 Habilitar Coevaluación a Compañeros
-                                </label>
+                            <div class="d-flex align-items-center justify-content-between p-2 rounded bg-dark border border-secondary">
+                                <div class="form-check form-switch mb-0">
+                                    <input class="form-check-input" type="checkbox" id="sorteo-switch-coe-ser" onchange="actualizarBadgesServicioSer(); guardarEstadoEvaluacionSerDesdeSwitch(false)">
+                                    <label class="form-check-label text-white small fw-bold" for="sorteo-switch-coe-ser">
+                                        👥 Coevaluación a Compañeros
+                                    </label>
+                                </div>
+                                <span id="sorteo-badge-coe-ser" class="badge bg-secondary small">DESACTIVADO 🔒</span>
                             </div>
+                        </div>
+                        <div class="mt-2 text-end">
+                            <button type="button" class="btn btn-warning btn-sm text-dark fw-bold py-1 px-3" onclick="guardarEstadoEvaluacionSerDesdeSwitch(true)">
+                                💾 Guardar Habilitación SER
+                            </button>
                         </div>
                     </div>
                     <!-- INDICADOR DE ESTADO DEL SORTEO -->
@@ -2109,9 +2125,13 @@
                         💡 Cada estudiante verá únicamente a su(s) compañero(s) asignado(s) en su panel para calificarlo bajo las 15 normas.
                     </div>
                 </div>
-                <div class="modal-footer border-secondary">
-                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancelar</button>
-                    <button type="button" class="btn btn-info btn-sm text-white fw-bold" onclick="ejecutarSorteoCoevaluacion()">🎲 Ejecutar Sorteo Aleatorio</button>
+                <div class="modal-footer border-secondary justify-content-between">
+                    <button type="button" class="btn btn-outline-danger btn-sm" onclick="resetearEstadoEvaluacionSer()">🔄 Resetear Estado</button>
+                    <div class="d-flex gap-2">
+                        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancelar / Salir</button>
+                        <button type="button" class="btn btn-success btn-sm text-white fw-bold" onclick="guardarYSalirSerModal()">💾 Guardar Cambios y Salir</button>
+                        <button type="button" class="btn btn-info btn-sm text-white fw-bold" onclick="ejecutarSorteoCoevaluacion()">🎲 Ejecutar Sorteo</button>
+                    </div>
                 </div>
             </div>
         </div>
@@ -5212,6 +5232,12 @@
             }).catch(() => null);
 
         cargarCache.then(() => {
+            return firestore.collection("configuracion_academica_autotronica").doc("actual").get();
+        }).then(docCfg => {
+            if (docCfg && docCfg.exists) {
+                configuracionAcademica = Object.assign({}, configuracionAcademica, docCfg.data());
+            }
+
             const selectGrado = document.getElementById('sorteo-grado-select');
             if (selectGrado) {
                 const grados = [...new Set(estudiantesCache.map(e => e.grado).concat(estudiantesCache.map(e => e.grupo)))].filter(Boolean);
@@ -5238,6 +5264,8 @@
             if (swAuto) swAuto.checked = (configuracionAcademica.autoevaluacion_activa === true);
             if (swCoe)  swCoe.checked  = (configuracionAcademica.coevaluacion_activa === true);
 
+            actualizarBadgesServicioSer();
+
             // Consultar el estado del sorteo actual
             const statusContainer = document.getElementById('sorteo-status-badge-container');
             const statusText = document.getElementById('sorteo-status-badge-text');
@@ -5262,6 +5290,102 @@
             }
 
             if (modalSorteoCoevaluacion) modalSorteoCoevaluacion.show();
+        }).catch(err => {
+            console.error("Error al abrir modal sorteo coevaluación:", err);
+            if (modalSorteoCoevaluacion) modalSorteoCoevaluacion.show();
+        });
+    }
+
+    function actualizarBadgesServicioSer() {
+        const swAuto = document.getElementById('sorteo-switch-auto-ser');
+        const swCoe  = document.getElementById('sorteo-switch-coe-ser');
+        const bdgAuto = document.getElementById('sorteo-badge-auto-ser');
+        const bdgCoe  = document.getElementById('sorteo-badge-coe-ser');
+
+        if (swAuto && bdgAuto) {
+            if (swAuto.checked) {
+                bdgAuto.className = 'badge bg-success small';
+                bdgAuto.innerHTML = 'ACTIVADO ✅';
+            } else {
+                bdgAuto.className = 'badge bg-secondary small';
+                bdgAuto.innerHTML = 'DESACTIVADO 🔒';
+            }
+        }
+
+        if (swCoe && bdgCoe) {
+            if (swCoe.checked) {
+                bdgCoe.className = 'badge bg-success small';
+                bdgCoe.innerHTML = 'ACTIVADO ✅';
+            } else {
+                bdgCoe.className = 'badge bg-secondary small';
+                bdgCoe.innerHTML = 'DESACTIVADO 🔒';
+            }
+        }
+    }
+
+    function guardarEstadoEvaluacionSerDesdeSwitch(mostrarAlerta = false) {
+        const swAuto = document.getElementById('sorteo-switch-auto-ser');
+        const swCoe  = document.getElementById('sorteo-switch-coe-ser');
+        if (!swAuto || !swCoe) return Promise.resolve();
+
+        actualizarBadgesServicioSer();
+
+        const isAuto = swAuto.checked;
+        const isCoe  = swCoe.checked;
+
+        configuracionAcademica.autoevaluacion_activa = isAuto;
+        configuracionAcademica.coevaluacion_activa = isCoe;
+
+        return firestore.collection("configuracion_academica_autotronica").doc("actual").set({
+            autoevaluacion_activa: isAuto,
+            coevaluacion_activa: isCoe
+        }, { merge: true }).then(() => {
+            if (typeof registrarAuditoria === 'function') {
+                registrarAuditoria(`Modificación estado SER: Autoevaluación=${isAuto ? 'Activa' : 'Inactiva'}, Coevaluación=${isCoe ? 'Activa' : 'Inactiva'}`);
+            }
+            if (mostrarAlerta) {
+                playSound('success');
+                alert(`✅ Habilitación guardada:\n- Autoevaluación: ${isAuto ? 'ACTIVADA ✅' : 'DESACTIVADA 🔒'}\n- Coevaluación: ${isCoe ? 'ACTIVADA ✅' : 'DESACTIVADA 🔒'}`);
+            }
+        }).catch(err => {
+            console.error("Error al guardar estado SER:", err);
+            alert("Error al guardar la configuración de Autoevaluación/Coevaluación: " + err.message);
+        });
+    }
+
+    function guardarYSalirSerModal() {
+        guardarEstadoEvaluacionSerDesdeSwitch(true).then(() => {
+            if (modalSorteoCoevaluacion) modalSorteoCoevaluacion.hide();
+        });
+    }
+
+    function resetearEstadoEvaluacionSer() {
+        if (!confirm("¿Deseas resetear y desactivar la Autoevaluación y Coevaluación del SER?")) {
+            return;
+        }
+
+        const swAuto = document.getElementById('sorteo-switch-auto-ser');
+        const swCoe  = document.getElementById('sorteo-switch-coe-ser');
+        if (swAuto) swAuto.checked = false;
+        if (swCoe)  swCoe.checked = false;
+
+        actualizarBadgesServicioSer();
+
+        configuracionAcademica.autoevaluacion_activa = false;
+        configuracionAcademica.coevaluacion_activa = false;
+
+        firestore.collection("configuracion_academica_autotronica").doc("actual").set({
+            autoevaluacion_activa: false,
+            coevaluacion_activa: false
+        }, { merge: true }).then(() => {
+            playSound('success');
+            alert("🔄 Estado de Autoevaluación y Coevaluación reseteado a DESACTIVADO.");
+            if (typeof registrarAuditoria === 'function') {
+                registrarAuditoria("Reset de estado SER: Autoevaluación y Coevaluación desactivadas");
+            }
+        }).catch(err => {
+            playSound('error');
+            alert("Error al resetear la configuración: " + err.message);
         });
     }
 
