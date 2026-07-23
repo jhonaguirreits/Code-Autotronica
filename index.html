@@ -1390,6 +1390,7 @@
                 <ul class="sidebar-menu">
                     <li><button class="sidebar-menu-item active" onclick="switchDocentePane('pane-docente-dashboard', this)">📊 Dashboard & KPIs</button></li>
                     <li><button class="sidebar-menu-item" onclick="switchDocentePane('pane-docente-estudiantes', this); cargarEstudiantesDocente();">👥 Control de Estudiantes</button></li>
+                    <li><button class="sidebar-menu-item" onclick="abrirModalGestionGradosGrupos();">🏫 Gestión de Grados/Grupos</button></li>
                     <li><button class="sidebar-menu-item" onclick="switchDocentePane('pane-docente-calificaciones', this); cargarCalificacionesDocente();">📝 Calificaciones y SER</button></li>
                     <li><button class="sidebar-menu-item" onclick="switchDocentePane('pane-docente-clases', this); cargarClasesDocente();">🔌 Control de Clases</button></li>
                     <li><button class="sidebar-menu-item" onclick="switchDocentePane('pane-docente-grupos', this); cargarGruposTrabajoDocente();">👥 Grupos de Trabajo</button></li>
@@ -1452,13 +1453,14 @@
 
                 <!-- PANE: ESTUDIANTES -->
                 <div id="pane-docente-estudiantes" class="docente-pane" style="display:none;">
-                    <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
                         <h4 class="text-info mb-0">👥 Listado General de Estudiantes</h4>
                         <div>
+                            <button class="btn btn-warning btn-sm me-2 fw-bold" onclick="abrirModalGestionGradosGrupos()">🏫 Gestión de Grados y Grupos</button>
                             <button class="btn btn-outline-success btn-sm me-2" onclick="mostrarCursosClassroom()">🔗 Google Classroom</button>
                             <button class="btn btn-outline-info btn-sm me-2" onclick="document.getElementById('import-csv-file').click()">📥 Importar CSV</button>
                             <input type="file" id="import-csv-file" accept=".csv" style="display: none;" onchange="importarCSVDocente(event)">
-                            <button class="btn btn-info btn-sm text-white" onclick="abrirModalEstudiante()">➕ Registrar Estudiante</button>
+                            <button class="btn btn-info btn-sm text-white fw-bold" onclick="abrirModalEstudiante()">➕ Registrar Estudiante</button>
                         </div>
                     </div>
 
@@ -1516,6 +1518,7 @@
                             <p class="text-muted small mb-0">Gestión integral de notas (Saber, Hacer, Ser) y aplicación de las 15 Normas del Taller de Autotrónica.</p>
                         </div>
                         <div class="d-flex gap-2 flex-wrap">
+                            <button class="btn btn-outline-success btn-sm fw-bold" onclick="abrirModalSorteoCoevaluacion()">🔓 Habilitar SER / Coevaluación</button>
                             <button class="btn btn-outline-warning btn-sm" onclick="abrirModalNormasTaller()">⚙️ 15 Normas Taller</button>
                             <button class="btn btn-outline-info btn-sm" onclick="abrirModalSorteoCoevaluacion()">🎲 Coevaluación</button>
                             <div class="dropdown">
@@ -2064,6 +2067,29 @@
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body">
+                    <div class="p-3 mb-3 rounded bg-black border border-warning">
+                        <h6 class="text-warning mb-2 fw-bold d-flex align-items-center gap-1">
+                            <span>🔓</span> Habilitación del SER (Autoevaluación / Coevaluación)
+                        </h6>
+                        <div class="d-flex flex-column gap-2">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="sorteo-switch-auto-ser" onchange="guardarEstadoEvaluacionSerDesdeSwitch()">
+                                <label class="form-check-label text-white small fw-bold" for="sorteo-switch-auto-ser">
+                                    🙋‍♂️ Habilitar Autoevaluación del SER (Estudiantes)
+                                </label>
+                            </div>
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="sorteo-switch-coe-ser" onchange="guardarEstadoEvaluacionSerDesdeSwitch()">
+                                <label class="form-check-label text-white small fw-bold" for="sorteo-switch-coe-ser">
+                                    👥 Habilitar Coevaluación a Compañeros
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- INDICADOR DE ESTADO DEL SORTEO -->
+                    <div id="sorteo-status-badge-container" class="p-2 mb-3 rounded bg-dark border border-secondary text-center small text-white" style="display: none;">
+                        <span id="sorteo-status-badge-text"></span>
+                    </div>
                     <p class="text-muted small mb-3">El sistema asignará automáticamente a cada estudiante 1 o varios compañeros de su grupo al azar para evaluar su SER en el taller.</p>
                     <div class="mb-3">
                         <label class="form-label">Seleccionar Grado/Curso para el Sorteo:</label>
@@ -2086,6 +2112,58 @@
                 <div class="modal-footer border-secondary">
                     <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancelar</button>
                     <button type="button" class="btn btn-info btn-sm text-white fw-bold" onclick="ejecutarSorteoCoevaluacion()">🎲 Ejecutar Sorteo Aleatorio</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL AUDITORÍA DE COEVALUACIÓN Y EVALUADORES DEL SER -->
+    <div class="modal fade" id="modal-auditoria-coevaluacion" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered text-white">
+            <div class="modal-content bg-dark border-secondary">
+                <div class="modal-header border-secondary bg-black bg-opacity-20">
+                    <h5 class="modal-title text-info" id="auditoria-coevaluacion-titulo">👥 Auditoría de Coevaluaciones Recibidas</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" id="auditoria-coevaluacion-body">
+                    <!-- Inyectado dinámicamente -->
+                </div>
+                <div class="modal-footer border-secondary">
+                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cerrar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL GESTIÓN DE GRADOS Y GRUPOS (DOCENTE) -->
+    <div class="modal fade" id="modal-gestion-grados-grupos" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered text-white">
+            <div class="modal-content bg-dark border-secondary">
+                <div class="modal-header border-secondary bg-black bg-opacity-20">
+                    <h5 class="modal-title text-info">🏫 Gestión y Administración de Grados / Grupos</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <!-- CREAR NUEVO GRADO -->
+                    <div class="card bg-black border-info p-3 mb-4">
+                        <h6 class="text-info fw-bold mb-2">➕ Crear Nuevo Grado / Grupo</h6>
+                        <div class="row g-2">
+                            <div class="col-md-8">
+                                <input type="text" id="nuevo-grado-nombre-input" class="form-control bg-dark text-white border-secondary" placeholder="Ej: 1001, 1002, Grado 11-A, etc.">
+                            </div>
+                            <div class="col-md-4">
+                                <button type="button" class="btn btn-info w-100 fw-bold text-white" onclick="crearNuevoGradoDocente()">➕ Guardar Grado</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <h6 class="text-warning fw-bold mb-3">📜 Grados y Grupos Registrados:</h6>
+                    <div id="contenedor-lista-grados-docente" class="d-flex flex-column gap-3">
+                        <!-- Inyectado dinámicamente -->
+                    </div>
+                </div>
+                <div class="modal-footer border-secondary">
+                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cerrar</button>
                 </div>
             </div>
         </div>
@@ -2250,13 +2328,13 @@
 
     <!-- MODAL EVALUACIÓN DEL SER / 15 NORMAS (ESTUDIANTE) -->
     <div class="modal fade" id="modal-evaluacion-ser-estudiante" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog modal-lg modal-dialog-centered text-white">
+        <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable text-white">
             <div class="modal-content bg-dark border-secondary">
                 <div class="modal-header border-secondary bg-black bg-opacity-20">
                     <h5 class="modal-title text-info">📋 Evaluación del SER — Normas de Seguridad y Taller</h5>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                 </div>
-                <div class="modal-body">
+                <div class="modal-body" style="overflow-y: auto;">
                     <!-- TABS -->
                     <ul class="nav nav-tabs border-secondary mb-3">
                         <li class="nav-item">
@@ -2271,7 +2349,7 @@
                     <div id="tab-ser-auto-content">
                         <p class="text-muted small">Califica honestamente tu desempeño de <strong>1.0 (Deficiente)</strong> a <strong>5.0 (Excelente)</strong> en cada una de las 15 normas del taller de Autotrónica:</p>
                         <form id="form-autoevaluacion-ser">
-                            <div id="auto-ser-normas-list" class="d-flex flex-column gap-3" style="max-height: 420px; overflow-y: auto;">
+                            <div id="auto-ser-normas-list" class="d-flex flex-column gap-3" style="max-height: 480px; overflow-y: auto;">
                                 <!-- Inyectado dinámicamente -->
                             </div>
                             <button type="button" class="btn btn-info w-100 fw-bold mt-3 text-white" onclick="guardarAutoevaluacionSER()">📤 Enviar mi Autoevaluación</button>
@@ -2279,7 +2357,7 @@
                     </div>
 
                     <!-- CONTENIDO COEVALUACIÓN -->
-                    <div id="tab-ser-coe-content" style="display:none;">
+                    <div id="tab-ser-coe-content" style="display:none; max-height: 520px; overflow-y: auto; padding-right: 5px;">
                         <div id="box-coe-estudiantes-container">
                             <!-- Inyectado dinámicamente -->
                         </div>
@@ -2290,6 +2368,9 @@
     </div>
 
 <script>
+    if (window.location.hostname === '127.0.0.1') {
+        window.location.hostname = 'localhost';
+    }
     /* ========================================================================= */
     /* 2. CONFIGURACIÓN EXACTA DE FIREBASE                                       */
     /* ========================================================================= */
@@ -2454,8 +2535,8 @@
     }
 
     function estaPeriodoBloqueado(periodo) {
-        const pKey = periodo || 'P1';
-        const cfg = entregasPeriodosCache[pKey];
+        const pKey = periodo ? periodo.toUpperCase() : 'P3';
+        const cfg = entregasPeriodosCache[pKey] || entregasPeriodosCache[pKey.toLowerCase()];
         if (!cfg) return false;
         if (cfg.bloqueado === true) return true;
         if (cfg.fechaLimite) {
@@ -2465,26 +2546,35 @@
         return false;
     }
 
+    function obtenerPeriodoActivoEstudiante() {
+        for (let p of ['P3', 'P2', 'P1', 'P4']) {
+            if (entregasPeriodosCache[p] && !estaPeriodoBloqueado(p)) {
+                return p;
+            }
+        }
+        for (let p of ['P3', 'P2', 'P1', 'P4']) {
+            if (!estaPeriodoBloqueado(p)) {
+                return p;
+            }
+        }
+        return 'P3';
+    }
+
     let clasesGradosCache = {};
 
     function cargarClasesHabilitadasEstudiante() {
         if (!user || user.rol !== "estudiante") return Promise.resolve();
         
-        let activePeriod = 'P1';
-        for (let p of ['P1', 'P2', 'P3', 'P4']) {
-            if (!estaPeriodoBloqueado(p)) {
-                activePeriod = p;
-                break;
-            }
-        }
+        let activePeriod = obtenerPeriodoActivoEstudiante();
         
-        const docId = `${user.grado}_${activePeriod}`;
+        const cleanGrado = (user.grado || 'todos').toString().replace(/\//g, '-');
+        const docId = `${cleanGrado}_${activePeriod}`;
         return firestore.collection("clases_habilitadas_autotronica").doc(docId).get()
         .then(doc => {
             if (doc.exists) {
                 clasesActivasEstudiante = doc.data().clases || {};
             } else {
-                return firestore.collection("clases_habilitadas_autotronica").doc(user.grado).get()
+                return firestore.collection("clases_habilitadas_autotronica").doc(cleanGrado).get()
                 .then(doc2 => {
                     if (doc2.exists) {
                         clasesActivasEstudiante = doc2.data().clases || {};
@@ -2564,34 +2654,18 @@
             }).catch((error) => {
                 console.warn("Google signInWithPopup error:", error);
                 if (error.code === 'auth/unauthorized-domain') {
-                    // En servidor local (localhost), si el dominio no está registrado en Firebase console:
-                    alert("⚠️ Aviso de Firebase Auth: El servidor local 'localhost' requiere autenticación activa.\n\nIntentando conexión con cuenta previa...");
-                    if (auth.currentUser) {
-                        cargarDatosDeLaNube(auth.currentUser);
-                    } else {
-                        const emailInput = prompt("🔒 Dominio Local: Ingresa tu correo institucional registrado (@itspereira.edu.co):", "jhon.aguirre@its.pereira.edu.co");
-                        if (emailInput) {
-                            cargarDatosDeLaNube({ email: emailInput.trim().toLowerCase(), displayName: emailInput.split('@')[0] });
-                        } else {
-                            if (loadingEl) loadingEl.style.display = 'none';
-                        }
-                    }
-                } else if (error.code === 'auth/popup-blocked' || error.code === 'auth/popup-closed-by-user') {
+                    mostrarPromptFallback("Dominio no autorizado en Firebase.");
+                } else {
                     if (loadingEl) loadingEl.innerText = "⏳ Redirigiendo a inicio de sesión con Google...";
                     auth.signInWithRedirect(provider).catch(err => {
-                        if (loadingEl) loadingEl.style.display = 'none';
-                        alert("Error en redirección de Google: " + err.message);
+                        console.warn("Google signInWithRedirect error:", err);
+                        mostrarPromptFallback("Error de Autenticación: " + (err.message || err.code));
                     });
-                } else {
-                    if (loadingEl) loadingEl.style.display = 'none';
-                    alert("⚠️ Excepción Google Auth: " + (error.message || error.code));
                 }
             });
         } catch (error) {
             console.error("Google Auth exception:", error);
-            const loadingEl = document.getElementById('loading-login');
-            if (loadingEl) loadingEl.style.display = 'none';
-            alert("❌ Error de inicio de sesión: " + error.message);
+            mostrarPromptFallback("Excepción de Autenticación: " + error.message);
         }
     }
 
@@ -2855,7 +2929,8 @@
             if (user.rol === "admin") collectionName = "admins_autotronica";
             else if (user.rol === "docente") collectionName = "docentes_autotronica";
 
-            firestore.collection(collectionName).doc(user.email).set(user)
+            const cleanEmail = user.email.toLowerCase().trim();
+            firestore.collection(collectionName).doc(cleanEmail).set(user, { merge: true })
             .then(() => {
                 if(mostrarToast) {
                     const t = document.getElementById('toast-msg');
@@ -3424,6 +3499,12 @@
                 updateLivesDisplay(lvl);
 
                 const w = document.getElementById('week-select') ? document.getElementById('week-select').value : 1;
+                if (user && user.progress && user.progress[w]) {
+                    const inputEl = document.getElementById(`input-${lvl}`);
+                    if (inputEl && user.progress[w][`code_${lvl}`] && !inputEl.value) {
+                        inputEl.value = user.progress[w][`code_${lvl}`];
+                    }
+                }
                 if (user && user.progress[w] && user.progress[w][`code_completed_${lvl}`]) {
                     btn.disabled = true;
                     btn.innerText = "⭐ Lógica Eléctrica Verificada";
@@ -3492,9 +3573,29 @@
                 currentLives = 3; 
                 user.progress[w].lives = currentLives;
                 
-                // Marcar el código de este nivel como aprobado
+                // Marcar el código de este nivel como aprobado y guardar el código
+                user.progress[w][`code_${level}`] = rawCode;
                 user.progress[w][`code_completed_${level}`] = true;
                 user.progress[w][`code_completed_time_${level}`] = new Date().toISOString();
+
+                const cleanEmail = user.email.toLowerCase().trim();
+                const codeDocId = `${cleanEmail}_s${w}_${level}`;
+                firestore.collection('codigos_ecu_autotronica').doc(codeDocId).set({
+                    estudianteEmail: cleanEmail,
+                    estudianteNombre: `${user.nombres || ''} ${user.apellidos || ''}`.trim(),
+                    grado: user.grado || 'N/A',
+                    materia: user.materia || 'Autotrónica',
+                    semana: w,
+                    nivel: level,
+                    codigo: rawCode,
+                    timestamp: new Date().toISOString()
+                }, { merge: true }).catch(err => console.warn("Error guardando código ECU:", err));
+
+                firestore.collection('estudiantes_autotronica').doc(cleanEmail).set({
+                    [`progress.${w}.code_${level}`]: rawCode,
+                    [`progress.${w}.code_completed_${level}`]: true,
+                    [`progress.${w}.code_completed_time_${level}`]: new Date().toISOString()
+                }, { merge: true }).catch(err => console.warn("Error actualizando progreso en estudiantes_autotronica:", err));
 
                 // Verificar si ya subió la URL y la foto para este nivel
                 const urlOk = !!user.progress[w][`evidencia_${level}_url`];
@@ -3969,9 +4070,9 @@
     }
 
     function cargarEstudiantesDocente() {
-        if (!user || (user.rol !== "docente" && user.rol !== "admin")) return;
+        if (!user || (user.rol !== "docente" && user.rol !== "admin")) return Promise.resolve();
 
-        firestore.collection("estudiantes_autotronica").get()
+        return firestore.collection("estudiantes_autotronica").get()
         .then((snapshot) => {
             estudiantesCache = [];
             if (!snapshot.empty) {
@@ -4379,7 +4480,10 @@
             playSound('success');
             registrarAuditoria(`Cambio estado clase S${semana} (${grado} - ${periodo}): ${activa ? "Activa" : "Inactiva"}`);
             
-            cargarClasesHabilitadasTodosLosGrados(), cargarConfiguracionEntregasPeriodos().then(() => {
+            Promise.all([
+                Promise.resolve().then(() => cargarClasesHabilitadasTodosLosGrados()),
+                Promise.resolve().then(() => cargarConfiguracionEntregasPeriodos())
+            ]).then(() => {
                 cargarClasesDocente();
                 actualizarKPIsDashboards();
                 renderizarCalificacionesDocente();
@@ -4891,6 +4995,7 @@
                         </td>
                         <td>
                             <button class="btn btn-sm btn-outline-info py-0 px-2" onclick="abrirModalCalificarEstudiante('${est.email}')">✏️ Calificar</button>
+                            <button class="btn btn-sm btn-outline-warning py-0 px-2 ms-1" onclick="verAuditoriaCoevaluacionEstudiante('${est.email}')" title="Ver quiénes evaluaron a este estudiante y sus calificaciones">👥 Evaluadores SER</button>
                         </td>
                     </tr>
                 `;
@@ -5099,13 +5204,99 @@
             if (el) modalSorteoCoevaluacion = new bootstrap.Modal(el);
         }
 
+        const cargarCache = estudiantesCache.length > 0
+            ? Promise.resolve()
+            : firestore.collection("estudiantes_autotronica").get().then(snap => {
+                estudiantesCache = [];
+                snap.forEach(doc => estudiantesCache.push(doc.data()));
+            }).catch(() => null);
+
+        cargarCache.then(() => {
+            const selectGrado = document.getElementById('sorteo-grado-select');
+            if (selectGrado) {
+                const grados = [...new Set(estudiantesCache.map(e => e.grado).concat(estudiantesCache.map(e => e.grupo)))].filter(Boolean);
+                let optsHtml = `<option value="todos">Todos los Grados / Estudiantes (${estudiantesCache.length} alumnos)</option>`;
+                
+                grados.forEach(g => {
+                    const count = estudiantesCache.filter(e => {
+                        const gStr = (e.grado || '').toString().trim().toLowerCase();
+                        const grpStr = (e.grupo || '').toString().trim().toLowerCase();
+                        const targetG = g.toString().trim().toLowerCase();
+                        return gStr === targetG || grpStr === targetG;
+                    }).length;
+                    optsHtml += `<option value="${g}">Grado / Grupo ${g} (${count} alumnos)</option>`;
+                });
+                
+                selectGrado.innerHTML = optsHtml;
+                selectGrado.onchange = actualizarOpcionesNumEvaluados;
+            }
+
+            actualizarOpcionesNumEvaluados();
+
+            const swAuto = document.getElementById('sorteo-switch-auto-ser');
+            const swCoe  = document.getElementById('sorteo-switch-coe-ser');
+            if (swAuto) swAuto.checked = (configuracionAcademica.autoevaluacion_activa === true);
+            if (swCoe)  swCoe.checked  = (configuracionAcademica.coevaluacion_activa === true);
+
+            // Consultar el estado del sorteo actual
+            const statusContainer = document.getElementById('sorteo-status-badge-container');
+            const statusText = document.getElementById('sorteo-status-badge-text');
+            if (statusContainer && statusText) {
+                firestore.collection("coevaluaciones_sorteo_autotronica").doc("actual").get()
+                .then(docAct => {
+                    if (docAct.exists && docAct.data().sorteoRealizado === true) {
+                        const d = docAct.data();
+                        const fecha = d.fechaUltimoSorteo ? new Date(d.fechaUltimoSorteo).toLocaleString() : 'N/A';
+                        const num = d.numEvaluadosPorAlumno || 2;
+                        statusContainer.style.display = 'block';
+                        statusContainer.className = 'p-2 mb-3 rounded bg-black border border-success text-center small text-success fw-bold';
+                        statusText.innerHTML = `🎲 Sorteo Activo: Sí (${num} compañeros por alumno)<br><span class="text-muted" style="font-size: 0.72rem;">Último sorteo guardado: ${fecha}</span>`;
+                    } else {
+                        statusContainer.style.display = 'block';
+                        statusContainer.className = 'p-2 mb-3 rounded bg-black border border-warning text-center small text-warning fw-bold';
+                        statusText.innerHTML = `🎲 Estado del Sorteo: Pendiente / No Realizado`;
+                    }
+                }).catch(() => {
+                    statusContainer.style.display = 'none';
+                });
+            }
+
+            if (modalSorteoCoevaluacion) modalSorteoCoevaluacion.show();
+        });
+    }
+
+    function actualizarOpcionesNumEvaluados() {
         const selectGrado = document.getElementById('sorteo-grado-select');
-        if (selectGrado) {
-            const grados = [...new Set(estudiantesCache.map(e => e.grado))].filter(Boolean);
-            selectGrado.innerHTML = grados.map(g => `<option value="${g}">Grado ${g}</option>`).join("");
+        const selectNum = document.getElementById('sorteo-num-evaluados');
+        if (!selectGrado || !selectNum) return;
+
+        const grado = selectGrado.value;
+        let alumnosGrado = [];
+        if (grado === 'todos') {
+            alumnosGrado = [...estudiantesCache];
+        } else {
+            alumnosGrado = estudiantesCache.filter(e => {
+                const gStr = (e.grado || '').toString().trim().toLowerCase();
+                const targetG = grado.toString().trim().toLowerCase();
+                const grpStr = (e.grupo || '').toString().trim().toLowerCase();
+                return gStr === targetG || grpStr === targetG || gStr.includes(targetG) || targetG.includes(gStr);
+            });
         }
 
-        if (modalSorteoCoevaluacion) modalSorteoCoevaluacion.show();
+        const maxCompaneros = Math.max(1, alumnosGrado.length - 1);
+
+        let html = "";
+        for (let i = 1; i <= Math.min(30, maxCompaneros); i++) {
+            const isSelected = (i === 2 || (maxCompaneros < 2 && i === 1));
+            const tagTodos = (i === maxCompaneros) ? ' (Todos los compañeros del grupo)' : '';
+            html += `<option value="${i}" ${isSelected ? 'selected' : ''}>${i} ${i === 1 ? 'Compañero' : 'Compañeros'} al azar${tagTodos}</option>`;
+        }
+        selectNum.innerHTML = html;
+    }
+
+    function normalizarEmail(email) {
+        if (!email) return "";
+        return email.toLowerCase().trim().replace('@its.pereira.edu.co', '@itspereira.edu.co');
     }
 
     function ejecutarSorteoCoevaluacion() {
@@ -5117,33 +5308,81 @@
             return;
         }
 
-        const alumnosGrado = estudiantesCache.filter(e => e.grado === grado);
+        let alumnosGrado = [];
+        if (grado === 'todos') {
+            alumnosGrado = [...estudiantesCache];
+        } else {
+            alumnosGrado = estudiantesCache.filter(e => {
+                const gStr = (e.grado || '').toString().trim().toLowerCase();
+                const targetG = grado.toString().trim().toLowerCase();
+                const grpStr = (e.grupo || '').toString().trim().toLowerCase();
+                return gStr === targetG || grpStr === targetG || gStr.includes(targetG) || targetG.includes(gStr);
+            });
+        }
+
         if (alumnosGrado.length < 2) {
-            alert("❌ Se requieren al menos 2 estudiantes en el grado para realizar una coevaluación.");
+            alert(`❌ Se requieren al menos 2 estudiantes en el grupo para realizar el sorteo. (Encontrados: ${alumnosGrado.length})`);
             return;
         }
 
-        let asignaciones = {};
-        const emails = alumnosGrado.map(e => e.email.toLowerCase());
+        firestore.collection("coevaluaciones_sorteo_autotronica").doc("actual").get()
+        .then(docActual => {
+            let asignacionesGlobales = (docActual.exists && docActual.data().asignaciones) ? docActual.data().asignaciones : {};
+            let asignacionesNuevas = {};
 
-        emails.forEach(evaluadorEmail => {
-            let posiblesCompas = emails.filter(e => e !== evaluadorEmail);
-            // Mezclar aleatoriamente
-            posiblesCompas.sort(() => Math.random() - 0.5);
-            // Seleccionar N compañeros
-            asignaciones[evaluadorEmail] = posiblesCompas.slice(0, Math.min(numEval, posiblesCompas.length));
-        });
+            const emails = alumnosGrado.map(e => e.email);
 
-        // Guardar sorteo en Firestore
-        firestore.collection("coevaluaciones_sorteo_autotronica").doc(grado).set({
-            grado: grado,
-            asignaciones: asignaciones,
-            numEvaluadosPorAlumno: numEval,
-            fechaSorteo: new Date().toISOString()
+            // Eliminar registros antiguos para estos estudiantes en asignacionesGlobales
+            emails.forEach(email => {
+                const clean = normalizarEmail(email);
+                delete asignacionesGlobales[clean];
+                delete asignacionesGlobales[email];
+                delete asignacionesGlobales[email.toLowerCase().trim()];
+            });
+
+            emails.forEach(evaluadorEmail => {
+                const cleanEvaluador = normalizarEmail(evaluadorEmail);
+                let posiblesCompas = emails.filter(e => normalizarEmail(e) !== cleanEvaluador);
+                posiblesCompas.sort(() => Math.random() - 0.5);
+                const asignados = posiblesCompas.slice(0, Math.min(numEval, posiblesCompas.length));
+
+                asignacionesGlobales[cleanEvaluador] = asignados;
+                asignacionesGlobales[evaluadorEmail] = asignados;
+                asignacionesGlobales[evaluadorEmail.toLowerCase().trim()] = asignados;
+
+                asignacionesNuevas[cleanEvaluador] = asignados;
+                asignacionesNuevas[evaluadorEmail] = asignados;
+                asignacionesNuevas[evaluadorEmail.toLowerCase().trim()] = asignados;
+            });
+
+            configuracionAcademica.autoevaluacion_activa = true;
+            configuracionAcademica.coevaluacion_activa = true;
+
+            const safeGrado = grado.toString().trim().replace(/\//g, '-');
+
+            return Promise.all([
+                firestore.collection("coevaluaciones_sorteo_autotronica").doc("actual").set({
+                    asignaciones: asignacionesGlobales,
+                    sorteoRealizado: true,
+                    numEvaluadosPorAlumno: numEval,
+                    fechaUltimoSorteo: new Date().toISOString()
+                }),
+                firestore.collection("coevaluaciones_sorteo_autotronica").doc(safeGrado).set({
+                    grado: grado,
+                    asignaciones: asignacionesNuevas,
+                    numEvaluadosPorAlumno: numEval,
+                    sorteoRealizado: true,
+                    fechaSorteo: new Date().toISOString()
+                }),
+                firestore.collection("configuracion_academica_autotronica").doc("actual").set({
+                    autoevaluacion_activa: true,
+                    coevaluacion_activa: true
+                }, { merge: true })
+            ]);
         }).then(() => {
             playSound('success');
             if (modalSorteoCoevaluacion) modalSorteoCoevaluacion.hide();
-            alert(`🎲 Sorteo completado con éxito para el Grado ${grado}.\nCada estudiante evaluará a ${numEval} compañero(s) asignado(s) al azar.`);
+            alert(`🎲 Sorteo completado con éxito para ${alumnosGrado.length} estudiantes del Grado/Grupo ${grado}.\nCada estudiante evaluará a ${numEval} compañero(s) asignado(s) al azar y la evaluación del SER ha sido activada.`);
             if (typeof registrarAuditoria === 'function') {
                 registrarAuditoria(`Sorteo de Coevaluación Aleatoria para Grado ${grado} (${numEval} evaluados por alumno)`);
             }
@@ -5165,18 +5404,24 @@
             if (el) modalEvaluacionSEREstudiante = new bootstrap.Modal(el);
         }
 
-        switchSerTab('auto');
-
-        // Cargar normas de Firestore o usar por defecto
-        firestore.collection("configuracion_normas_taller_autotronica").doc("actual").get()
+        // Cargar configuración en tiempo real desde Firestore
+        firestore.collection("configuracion_academica_autotronica").doc("actual").get()
         .then(doc => {
-            if (doc.exists && doc.data().normas) {
+            if (doc.exists) {
+                configuracionAcademica = Object.assign({}, configuracionAcademica, doc.data());
+            }
+
+            // Cargar normas de Firestore
+            return firestore.collection("configuracion_normas_taller_autotronica").doc("actual").get();
+        }).then(doc => {
+            if (doc && doc.exists && doc.data().normas) {
                 normasTallerActuales = doc.data().normas;
             }
-            renderizarFormularioAutoevaluacionSER();
+            switchSerTab('auto');
             if (modalEvaluacionSEREstudiante) modalEvaluacionSEREstudiante.show();
-        }).catch(() => {
-            renderizarFormularioAutoevaluacionSER();
+        }).catch(err => {
+            console.warn("Aviso al cargar datos del SER:", err);
+            switchSerTab('auto');
             if (modalEvaluacionSEREstudiante) modalEvaluacionSEREstudiante.show();
         });
     }
@@ -5196,14 +5441,29 @@
             if (autoContent) autoContent.style.display = 'block';
             if (coeContent)  coeContent.style.display = 'none';
 
-            if (!isAutoActiva && autoContent) {
-                autoContent.innerHTML = `
-                    <div class="alert alert-warning border-warning bg-black bg-opacity-30 text-warning text-center py-5 my-3">
-                        <span class="fs-1 d-block mb-2">🔒</span>
-                        <h5 class="fw-bold mb-2">Autoevaluación Inactiva</h5>
-                        <p class="mb-0 small text-muted">El docente no ha habilitado la palomita de activación para la autoevaluación en este momento. Por favor espera a que el docente abra el periodo de evaluación.</p>
-                    </div>
-                `;
+            if (!isAutoActiva) {
+                if (autoContent) {
+                    autoContent.innerHTML = `
+                        <div class="alert alert-warning border-warning bg-black bg-opacity-30 text-warning text-center py-5 my-3">
+                            <span class="fs-1 d-block mb-2">🔒</span>
+                            <h5 class="fw-bold mb-2">Autoevaluación Inactiva</h5>
+                            <p class="mb-0 small text-muted">El docente no ha habilitado la activación para la autoevaluación en este momento. Por favor espera a que el docente abra el periodo de evaluación.</p>
+                        </div>
+                    `;
+                }
+            } else {
+                if (autoContent) {
+                    autoContent.innerHTML = `
+                        <p class="text-muted small">Califica honestamente tu desempeño de <strong>1.0 (Deficiente)</strong> a <strong>5.0 (Excelente)</strong> en cada una de las 15 normas del taller de Autotrónica:</p>
+                        <form id="form-autoevaluacion-ser">
+                            <div id="auto-ser-normas-list" class="d-flex flex-column gap-3" style="max-height: 420px; overflow-y: auto;">
+                                <!-- Inyectado dinámicamente -->
+                            </div>
+                            <button type="button" class="btn btn-info w-100 fw-bold mt-3 text-white" onclick="guardarAutoevaluacionSER()">📤 Enviar mi Autoevaluación</button>
+                        </form>
+                    `;
+                    renderizarFormularioAutoevaluacionSER();
+                }
             }
         } else {
             if (coeBtn)  coeBtn.classList.add('active');
@@ -5211,16 +5471,21 @@
             if (coeContent)  coeContent.style.display = 'block';
             if (autoContent) autoContent.style.display = 'none';
 
-            if (!isCoeActiva && coeContent) {
-                coeContent.innerHTML = `
-                    <div class="alert alert-info border-info bg-black bg-opacity-30 text-info text-center py-5 my-3">
-                        <span class="fs-1 d-block mb-2">🔒</span>
-                        <h5 class="fw-bold mb-2">Coevaluación Inactiva</h5>
-                        <p class="mb-0 small text-muted">El docente no ha habilitado la palomita de activación para la coevaluación entre compañeros en este momento. Espera a que el docente realice el sorteo y habilite la evaluación.</p>
-                    </div>
-                `;
+            if (!isCoeActiva) {
+                if (coeContent) {
+                    coeContent.innerHTML = `
+                        <div class="alert alert-info border-info bg-black bg-opacity-30 text-info text-center py-5 my-3">
+                            <span class="fs-1 d-block mb-2">🔒</span>
+                            <h5 class="fw-bold mb-2">Coevaluación Inactiva</h5>
+                            <p class="mb-0 small text-muted">El docente no ha habilitado la activación para la coevaluación entre compañeros en este momento. Espera a que el docente realice el sorteo y habilite la evaluación.</p>
+                        </div>
+                    `;
+                }
             } else {
-                cargarCoevaluacionesAsignadasEstudiante();
+                if (coeContent) {
+                    coeContent.innerHTML = `<div id="box-coe-estudiantes-container"></div>`;
+                    cargarCoevaluacionesAsignadasEstudiante();
+                }
             }
         }
     }
@@ -5261,7 +5526,7 @@
         });
 
         const promedioAuto = count > 0 ? (suma / count) : 5.0;
-        const periodoActual = 'p1';
+        const periodoActual = (typeof obtenerPeriodoActivoEstudiante === 'function' ? obtenerPeriodoActivoEstudiante() : 'P1').toLowerCase();
         const key = `${user.email.toLowerCase()}_${periodoActual}`;
 
         firestore.collection("calificaciones_autotronica").doc(key).set({
@@ -5282,50 +5547,191 @@
         const container = document.getElementById('box-coe-estudiantes-container');
         if (!container || !user) return;
 
-        const gradoUser = user.grado || 'N/A';
-        firestore.collection("coevaluaciones_sorteo_autotronica").doc(gradoUser).get()
-        .then(doc => {
-            if (!doc.exists || !doc.data().asignaciones) {
+        const emailClean = normalizarEmail(user.email);
+        container.innerHTML = '<div class="text-center py-4 text-muted"><span class="spinner-border spinner-border-sm me-2"></span>Cargando compañeros...</div>';
+
+        // Cargar caché de estudiantes si está vacío
+        const cargarCacheEstudiantes = estudiantesCache.length > 0
+            ? Promise.resolve()
+            : firestore.collection("estudiantes_autotronica").get().then(snap => {
+                estudiantesCache = [];
+                snap.forEach(doc => estudiantesCache.push(doc.data()));
+            }).catch(() => null);
+
+        cargarCacheEstudiantes.then(() => {
+            return firestore.collection("coevaluaciones_sorteo_autotronica").get();
+        }).then(snapshot => {
+            let misAsignados = [];
+            let sorteoEncontrado = false;
+            let sorteoRealizadoGlobal = false;
+            let numEvalSorteo = 2;
+
+            snapshot.forEach(doc => {
+                const data = doc.data() || {};
+                const asig = data.asignaciones || {};
+
+                // Revisar si el sorteo ya se marcó como realizado en la DB
+                const docIdLower = doc.id.toLowerCase();
+                const gradoUser = (user.grado || '').toString().trim().toLowerCase();
+                const grupoUser = (user.grupo || '').toString().trim().toLowerCase();
+
+                if (docIdLower === gradoUser || docIdLower === grupoUser || docIdLower === "actual" || docIdLower === "todos" || docIdLower === "10") {
+                    if (data.sorteoRealizado === true) {
+                        sorteoRealizadoGlobal = true;
+                        if (data.numEvaluadosPorAlumno) {
+                            numEvalSorteo = data.numEvaluadosPorAlumno;
+                        }
+                    }
+                }
+
+                Object.keys(asig).forEach(k => {
+                    if (normalizarEmail(k) === emailClean && asig[k] && asig[k].length > 0) {
+                        misAsignados = asig[k];
+                        sorteoEncontrado = true;
+                    }
+                });
+            });
+
+            // Si el número de asignados actuales no coincide con el número configurado en el sorteo,
+            // descartamos la asignación vieja para recalcularla con el tamaño correcto.
+            if (sorteoEncontrado && misAsignados.length !== numEvalSorteo) {
+                sorteoEncontrado = false;
+                misAsignados = [];
+            }
+
+            // Si el sorteo ya se realizó pero el alumno actual no tiene compañeros asignados (alumno nuevo/rezagado),
+            // le asignamos dinámicamente N compañeros al azar a partir de los alumnos del sorteo y guardamos el cambio.
+            if (!sorteoEncontrado && sorteoRealizadoGlobal) {
+                const gradoUser = (user.grado || '').toString().trim().toLowerCase();
+                const grupoUser = (user.grupo || '').toString().trim().toLowerCase();
+
+                let compasDisponibles = [];
+
+                snapshot.forEach(doc => {
+                    const docIdLower = doc.id.toLowerCase();
+                    const isTargetDoc = docIdLower === gradoUser || docIdLower === grupoUser || docIdLower === "actual" || docIdLower === "todos" || docIdLower === "10";
+                    
+                    if (isTargetDoc) {
+                        const data = doc.data() || {};
+                        const asig = data.asignaciones || {};
+                        Object.keys(asig).forEach(k => {
+                            const normalizedKey = normalizarEmail(k);
+                            if (normalizedKey !== emailClean && normalizedKey !== "") {
+                                compasDisponibles.push(normalizedKey);
+                            }
+                            if (Array.isArray(asig[k])) {
+                                asig[k].forEach(dest => {
+                                    const normalizedDest = normalizarEmail(dest);
+                                    if (normalizedDest !== emailClean && normalizedDest !== "") {
+                                        compasDisponibles.push(normalizedDest);
+                                    }
+                                });
+                            }
+                        });
+                    }
+                });
+
+                compasDisponibles = [...new Set(compasDisponibles)];
+
+                if (compasDisponibles.length > 0) {
+                    compasDisponibles.sort(() => Math.random() - 0.5);
+                    misAsignados = compasDisponibles.slice(0, Math.min(numEvalSorteo, compasDisponibles.length));
+                    
+                    let targetGradoDoc = (user.grado || "todos").toString().trim();
+                    if (targetGradoDoc === "" || targetGradoDoc === "N/A" || targetGradoDoc.toLowerCase() === "n/a") {
+                        targetGradoDoc = "todos";
+                    }
+                    const safeGradoDoc = targetGradoDoc.replace(/\//g, '-');
+
+                    // Actualizar en el documento del grado específico
+                    firestore.collection("coevaluaciones_sorteo_autotronica").doc(safeGradoDoc).get().then(docG => {
+                        if (docG.exists) {
+                            const d = docG.data() || {};
+                            const asigG = d.asignaciones || {};
+                            asigG[emailClean] = misAsignados;
+                            firestore.collection("coevaluaciones_sorteo_autotronica").doc(safeGradoDoc).update({
+                                asignaciones: asigG
+                            });
+                        }
+                    }).catch(() => null);
+
+                    // Actualizar en el documento actual
+                    firestore.collection("coevaluaciones_sorteo_autotronica").doc("actual").get().then(docAct => {
+                        if (docAct.exists) {
+                            const d = docAct.data() || {};
+                            const asigAct = d.asignaciones || {};
+                            asigAct[emailClean] = misAsignados;
+                            firestore.collection("coevaluaciones_sorteo_autotronica").doc("actual").update({
+                                asignaciones: asigAct
+                            });
+                        }
+                    }).catch(() => null);
+
+                    sorteoEncontrado = true;
+                }
+            }
+
+            // Si no se ha realizado el sorteo en absoluto, mostrar advertencia
+            if (!sorteoEncontrado && !sorteoRealizadoGlobal) {
                 container.innerHTML = `
-                    <div class="alert alert-secondary text-center py-4">
-                        ℹ️ El docente aún no ha realizado el sorteo de Coevaluación para el Grado ${gradoUser}.
+                    <div class="alert alert-secondary text-center py-4 my-2">
+                        ℹ️ El docente aún no ha realizado el sorteo de Coevaluación para tu grupo o no tienes compañeros asignados en este periodo.
                     </div>
                 `;
                 return;
             }
 
-            const asignaciones = doc.data().asignaciones;
-            const misAsignados = asignaciones[user.email.toLowerCase()] || [];
-
+            // Fallback de contingencia absoluto: mostrar todos los compañeros sólo si el sorteo de verdad no arrojó asignaciones y fallaron los anteriores.
             if (misAsignados.length === 0) {
-                container.innerHTML = `<div class="alert alert-secondary text-center py-4">No tienes compañeros asignados para coevaluar en este periodo.</div>`;
+                container.innerHTML = `
+                    <div class="alert alert-secondary text-center py-4 my-2">
+                        ℹ️ No se encontraron compañeros registrados para coevaluar en este periodo.
+                    </div>
+                `;
                 return;
             }
 
-            let html = `<p class="text-muted small mb-3">Evalúa a tu(s) <strong>${misAsignados.length} compañero(s) asignado(s)</strong> bajo las 15 normas del taller:</p>`;
+            let html = `<p class="text-muted small mb-3">Evalúa a tu(s) <strong>${misAsignados.length} compañero(s)</strong> bajo las 15 normas del taller:</p>`;
 
             misAsignados.forEach((compEmail, compIdx) => {
-                const est = estudiantesCache.find(e => e.email.toLowerCase() === compEmail.toLowerCase());
-                const nombreComp = est ? `${est.nombres} ${est.apellidos || ''}` : compEmail;
+                const cleanCompEmail = normalizarEmail(compEmail);
+                const est = estudiantesCache.find(e => normalizarEmail(e.email) === cleanCompEmail);
+                let nombreComp = est ? `${est.nombres} ${est.apellidos || ''}`.trim() : compEmail.split('@')[0].replace(/\./g, ' ');
+                
+                // Formatear nombre legible si es extraído del correo
+                if (nombreComp.includes(" ")) {
+                    nombreComp = nombreComp.split(" ").map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
+                } else {
+                    nombreComp = nombreComp.charAt(0).toUpperCase() + nombreComp.slice(1);
+                }
 
                 html += `
                     <div class="card bg-black border-secondary p-3 mb-4">
-                        <div class="d-flex justify-content-between align-items-center mb-3">
-                            <h6 class="text-warning mb-0">👥 Compañero #${compIdx + 1}: ${nombreComp}</h6>
-                            <span class="badge bg-secondary">${compEmail}</span>
+                        <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                            <h6 class="text-warning mb-0 fw-bold fs-6">👥 Compañero #${compIdx + 1}: ${nombreComp}</h6>
+                            <span class="badge bg-dark text-info border border-secondary">${compEmail}</span>
                         </div>
-                        <div class="d-flex flex-column gap-2 mb-3" style="max-height: 250px; overflow-y: auto;">
-                            ${normasTallerActuales.map((norma, nIdx) => `
-                                <div class="p-2 border border-secondary rounded bg-dark">
-                                    <div class="small text-white mb-1">${norma}</div>
-                                    <div class="d-flex justify-content-end align-items-center gap-2">
-                                        <small class="text-muted">Nota (1.0-5.0):</small>
-                                        <input type="number" class="form-control form-control-sm bg-black text-white border-secondary input-coe-${compIdx}" step="0.5" min="1.0" max="5.0" value="5.0" style="width:70px;">
-                                    </div>
-                                </div>
-                            `).join("")}
+
+                        <!-- PANEL DE NORMAS DEL TALLER (REFERENCIA) -->
+                        <details class="mb-3">
+                            <summary class="text-info small fw-bold" style="cursor:pointer;">📜 Ver Panel de 15 Normas del Taller (Guía de Referencia)</summary>
+                            <div class="p-3 bg-dark rounded border border-secondary mt-2" style="max-height: 180px; overflow-y: auto; font-size: 0.78rem;">
+                                <ol class="mb-0 text-white ps-3">
+                                    ${normasTallerActuales.map(norma => `<li class="mb-1">${norma}</li>`).join("")}
+                                </ol>
+                            </div>
+                        </details>
+
+                        <!-- NOTA ÚNICA DEL 1.0 AL 5.0 -->
+                        <div class="p-3 border border-warning rounded bg-dark mb-3">
+                            <label class="form-label text-warning small fw-bold mb-2">⭐ Calificación Global del SER para ${nombreComp.split(' ')[0]} (1.0 a 5.0):</label>
+                            <div class="d-flex align-items-center gap-3">
+                                <input type="range" class="form-range" min="1.0" max="5.0" step="0.5" value="5.0" id="range-coe-global-${compIdx}" oninput="document.getElementById('lbl-range-coe-global-${compIdx}').innerText = parseFloat(this.value).toFixed(1)">
+                                <span class="badge bg-warning text-dark fw-bold fs-6" id="lbl-range-coe-global-${compIdx}" style="min-width:45px;">5.0</span>
+                            </div>
                         </div>
-                        <button type="button" class="btn btn-warning btn-sm fw-bold w-100" onclick="guardarCoevaluacionCompañero('${compEmail}', ${compIdx})">📤 Enviar Coevaluación a ${nombreComp.split(' ')[0]}</button>
+
+                        <button type="button" class="btn btn-warning btn-sm fw-bold w-100 py-2" onclick="guardarCoevaluacionCompañero('${compEmail}', ${compIdx})">📤 Enviar Coevaluación a ${nombreComp.split(' ')[0]}</button>
                     </div>
                 `;
             });
@@ -5338,31 +5744,317 @@
     }
 
     function guardarCoevaluacionCompañero(targetEmail, compIdx) {
-        const inputs = document.querySelectorAll(`.input-coe-${compIdx}`);
-        let suma = 0;
-        let count = 0;
+        const inp = document.getElementById(`range-coe-global-${compIdx}`);
+        const notaUnica = parseFloat(inp ? inp.value : 5.0) || 5.0;
 
-        inputs.forEach(inp => {
-            suma += parseFloat(inp.value) || 5.0;
-            count++;
-        });
+        const periodoActual = (typeof obtenerPeriodoActivoEstudiante === 'function' ? obtenerPeriodoActivoEstudiante() : 'P1').toLowerCase();
+        const cleanTarget = normalizarEmail(targetEmail);
+        const cleanEvaluador = normalizarEmail(user.email);
+        const key = `${cleanTarget}_${periodoActual}`;
+        const coeDetalleId = `${cleanTarget}_from_${cleanEvaluador}_${periodoActual}`;
 
-        const promedioCoe = count > 0 ? (suma / count) : 5.0;
-        const periodoActual = 'p1';
-        const key = `${targetEmail.toLowerCase()}_${periodoActual}`;
+        const estTarget = estudiantesCache.find(e => normalizarEmail(e.email) === cleanTarget);
+        const nombreComp = estTarget ? `${estTarget.nombres} ${estTarget.apellidos || ''}`.trim() : targetEmail;
+        const evaluadorNombre = `${user.nombres || ''} ${user.apellidos || ''}`.trim() || user.email;
 
-        firestore.collection("calificaciones_autotronica").doc(key).set({
-            email: targetEmail.toLowerCase(),
+        const promesaDetalle = firestore.collection("coevaluaciones_detalles_autotronica").doc(coeDetalleId).set({
+            evaluadoEmail: cleanTarget,
+            evaluadoNombre: nombreComp,
+            evaluadorEmail: cleanEvaluador,
+            evaluadorNombre: evaluadorNombre,
             periodo: periodoActual,
-            ser_coe: parseFloat(promedioCoe.toFixed(1)),
+            notaPromedio: parseFloat(notaUnica.toFixed(1)),
+            detalleNormas: normasTallerActuales.map(n => ({ norma: n, nota: notaUnica })),
+            timestamp: new Date().toISOString()
+        }, { merge: true });
+
+        const promesaNotaGlobal = firestore.collection("calificaciones_autotronica").doc(key).set({
+            email: cleanTarget,
+            periodo: periodoActual,
+            ser_coe: parseFloat(notaUnica.toFixed(1)),
             fechaCoevaluacionRecibida: new Date().toISOString()
-        }, { merge: true }).then(() => {
+        }, { merge: true });
+
+        Promise.all([promesaDetalle, promesaNotaGlobal]).then(() => {
             playSound('success');
-            alert(`✅ Coevaluación registrada exitosamente para el compañero (${promedioCoe.toFixed(1)} / 5.0).`);
+            alert(`✅ Coevaluación registrada exitosamente para el compañero (${notaUnica.toFixed(1)} / 5.0).`);
         }).catch(err => {
             playSound('error');
             alert("Error al registrar coevaluación: " + err.message);
         });
+    }
+
+
+
+    let modalAuditoriaCoevaluacionInstance = null;
+    function verAuditoriaCoevaluacionEstudiante(email) {
+        const cleanEmail = (email || '').toLowerCase().trim();
+        const est = estudiantesCache.find(e => e.email.toLowerCase().trim() === cleanEmail);
+        const nombreEst = est ? `${est.nombres} ${est.apellidos || ''}`.trim() : cleanEmail;
+
+        if (!modalAuditoriaCoevaluacionInstance) {
+            const el = document.getElementById('modal-auditoria-coevaluacion');
+            if (el) modalAuditoriaCoevaluacionInstance = new bootstrap.Modal(el);
+        }
+
+        const titulo = document.getElementById('auditoria-coevaluacion-titulo');
+        const body = document.getElementById('auditoria-coevaluacion-body');
+        if (titulo) titulo.innerText = `👥 Auditoría de Evaluaciones del SER: ${nombreEst}`;
+        if (body) body.innerHTML = '<div class="text-center py-5 text-muted"><span class="spinner-border spinner-border-sm me-2"></span>Cargando registro de evaluadores...</div>';
+
+        if (modalAuditoriaCoevaluacionInstance) modalAuditoriaCoevaluacionInstance.show();
+
+        const periodoFilter = document.getElementById('calif-periodo-filter') ? document.getElementById('calif-periodo-filter').value : 'p1';
+        const key = `${cleanEmail}_${periodoFilter.toLowerCase()}`;
+
+        Promise.all([
+            firestore.collection("calificaciones_autotronica").doc(key).get().catch(() => null),
+            firestore.collection("coevaluaciones_detalles_autotronica").where("evaluadoEmail", "==", cleanEmail).get().catch(() => null)
+        ]).then(([califDoc, coeSnap]) => {
+            const califData = (califDoc && califDoc.exists) ? califDoc.data() : {};
+            const serAuto = califData.ser_auto !== undefined ? califData.ser_auto.toFixed(1) : 'No realizada';
+            const fechaAuto = califData.fechaAutoevaluacion ? new Date(califData.fechaAutoevaluacion).toLocaleString('es-CO') : 'Sin fecha';
+
+            let html = `
+                <div class="card bg-black border-info p-3 mb-3">
+                    <h6 class="text-info fw-bold mb-2">🙋‍♂️ Autoevaluación del SER (Realizada por el mismo estudiante)</h6>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span>Nota Autoevaluación: <strong class="text-warning fs-5">${serAuto} / 5.0</strong></span>
+                        <span class="badge bg-dark border border-secondary">${fechaAuto}</span>
+                    </div>
+                </div>
+
+                <h6 class="text-warning fw-bold mb-2">👥 Coevaluaciones Recibidas de Compañeros:</h6>
+            `;
+
+            let evalCount = 0;
+            if (coeSnap && !coeSnap.empty) {
+                coeSnap.forEach(doc => {
+                    evalCount++;
+                    const d = doc.data();
+                    const evalNombre = d.evaluadorNombre || d.evaluadorEmail || 'Compañero';
+                    const fechaStr = d.timestamp ? new Date(d.timestamp).toLocaleString('es-CO') : 'Sin fecha';
+                    const normas = d.detalleNormas || [];
+
+                    html += `
+                        <div class="card bg-black border-secondary p-3 mb-3">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <div>
+                                    <strong class="text-white fs-6">👤 Evaluador #${evalCount}: ${evalNombre}</strong>
+                                    <div class="small text-muted">${d.evaluadorEmail || ''}</div>
+                                </div>
+                                <div class="text-end">
+                                    <span class="badge bg-success fs-6">${d.notaPromedio ? d.notaPromedio.toFixed(1) : '5.0'} / 5.0</span>
+                                    <div class="small text-muted mt-1" style="font-size:0.75rem;">${fechaStr}</div>
+                                </div>
+                            </div>
+                            ${normas.length > 0 ? `
+                                <details class="mt-2">
+                                    <summary class="text-info small fw-bold" style="cursor:pointer;">📋 Ver Desglose de las 15 Normas calificadas por ${evalNombre.split(' ')[0]}</summary>
+                                    <div class="d-flex flex-column gap-1 mt-2 p-2 bg-dark rounded border border-secondary" style="max-height:180px; overflow-y:auto; font-size:0.78rem;">
+                                        ${normas.map(n => `<div class="d-flex justify-content-between border-bottom border-secondary pb-1 mb-1"><span>${n.norma}</span><strong class="text-warning ms-2">${parseFloat(n.nota).toFixed(1)}</strong></div>`).join("")}
+                                    </div>
+                                </details>
+                            ` : ''}
+                        </div>
+                    `;
+                });
+            }
+
+            if (evalCount === 0) {
+                html += `
+                    <div class="alert alert-secondary text-center py-4">
+                        📭 Ningún compañero ha enviado aún una coevaluación para este estudiante en el periodo actual.
+                    </div>
+                `;
+            }
+
+            body.innerHTML = html;
+        }).catch(err => {
+            console.error("Error cargando auditoría de coevaluaciones:", err);
+            body.innerHTML = `<div class="alert alert-danger py-3">Error al cargar datos de coevaluación: ${err.message}</div>`;
+        });
+    }
+
+    // ------ GESTIÓN DE GRADOS Y GRUPOS (DOCENTE) ------
+    let modalGestionGradosGrupos = null;
+
+    function abrirModalGestionGradosGrupos() {
+        if (!modalGestionGradosGrupos) {
+            const el = document.getElementById('modal-gestion-grados-grupos');
+            if (el) modalGestionGradosGrupos = new bootstrap.Modal(el);
+        }
+
+        cargarEstudiantesDocente().then(() => {
+            renderizarListaGradosDocente();
+            if (modalGestionGradosGrupos) modalGestionGradosGrupos.show();
+        }).catch(() => {
+            renderizarListaGradosDocente();
+            if (modalGestionGradosGrupos) modalGestionGradosGrupos.show();
+        });
+    }
+
+    function renderizarListaGradosDocente() {
+        const container = document.getElementById('contenedor-lista-grados-docente');
+        if (!container) return;
+
+        const gradosMap = {};
+        estudiantesCache.forEach(e => {
+            const g = (e.grado || 'Sin Grado').toString().trim();
+            if (!gradosMap[g]) gradosMap[g] = [];
+            gradosMap[g].push(e);
+        });
+
+        const gradosKeys = Object.keys(gradosMap).sort();
+
+        if (gradosKeys.length === 0) {
+            container.innerHTML = `
+                <div class="alert alert-secondary text-center py-4">
+                    ℹ️ No se han registrado grados o grupos de estudiantes. Crea uno nuevo con el formulario superior.
+                </div>
+            `;
+            return;
+        }
+
+        let html = "";
+        gradosKeys.forEach((gradoName) => {
+            const alumnos = gradosMap[gradoName];
+            const numAlumnos = alumnos.length;
+
+            html += `
+                <div class="card bg-black border-secondary p-3 mb-3">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+                        <div>
+                            <h5 class="text-warning mb-0 fw-bold d-inline-block me-2">🏫 Grado/Grupo: ${gradoName}</h5>
+                            <span class="badge bg-info text-dark fw-bold">${numAlumnos} ${numAlumnos === 1 ? 'Estudiante' : 'Estudiantes'}</span>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <button type="button" class="btn btn-outline-warning btn-sm fw-bold" onclick="editarNombreGradoDocente('${gradoName.replace(/'/g, "\\'")}')">✏️ Editar Nombre</button>
+                            <button type="button" class="btn btn-outline-danger btn-sm fw-bold" onclick="eliminarGradoDocente('${gradoName.replace(/'/g, "\\'")}')">🗑️ Eliminar Grado y Alumnos</button>
+                        </div>
+                    </div>
+
+                    <details class="mt-2">
+                        <summary class="text-info small fw-bold" style="cursor:pointer;">👥 Ver y Gestionar ${numAlumnos} Estudiantes de ${gradoName}</summary>
+                        <div class="table-responsive mt-2">
+                            <table class="table table-dark table-sm table-hover mb-0 text-start align-middle" style="font-size: 0.85rem;">
+                                <thead>
+                                    <tr class="text-muted">
+                                        <th>Nombre</th>
+                                        <th>Correo</th>
+                                        <th>Puntaje (XP)</th>
+                                        <th class="text-end">Acción</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${alumnos.map(al => `
+                                        <tr>
+                                            <td class="fw-bold text-white">${al.nombres || ''} ${al.apellidos || ''}</td>
+                                            <td class="text-muted">${al.email}</td>
+                                            <td class="text-warning fw-bold">${al.score || 0} XP</td>
+                                            <td class="text-end">
+                                                <button type="button" class="btn btn-outline-danger py-0 px-2 btn-sm" onclick="eliminarEstudianteDesdeGestion('${al.email}')">🗑️ Borrar</button>
+                                            </td>
+                                        </tr>
+                                    `).join("")}
+                                </tbody>
+                            </table>
+                        </div>
+                    </details>
+                </div>
+            `;
+        });
+
+        container.innerHTML = html;
+    }
+
+    function crearNuevoGradoDocente() {
+        const inp = document.getElementById('nuevo-grado-nombre-input');
+        if (!inp) return;
+
+        const nombreNuevo = inp.value.trim();
+        if (!nombreNuevo) {
+            alert("❌ Por favor escribe el nombre del grado o grupo a crear (ej: 1001, 1002, 11-A).");
+            return;
+        }
+
+        firestore.collection("configuracion_grados_autotronica").doc(nombreNuevo).set({
+            nombre: nombreNuevo,
+            fechaCreacion: new Date().toISOString()
+        }, { merge: true }).then(() => {
+            playSound('success');
+            inp.value = "";
+            alert(`✅ Grado/Grupo "${nombreNuevo}" creado exitosamente.`);
+            cargarEstudiantesDocente().then(() => renderizarListaGradosDocente());
+        }).catch(err => {
+            alert("Error al crear grado: " + err.message);
+        });
+    }
+
+    function editarNombreGradoDocente(gradoActual) {
+        const nuevoNombre = prompt(`Editar nombre del Grado/Grupo "${gradoActual}":\n(Esto actualizará automáticamente el grado de todos sus estudiantes)`, gradoActual);
+        if (!nuevoNombre || nuevoNombre.trim() === "" || nuevoNombre.trim() === gradoActual) return;
+
+        const cleanNuevo = nuevoNombre.trim();
+        const alumnosAfectados = estudiantesCache.filter(e => (e.grado || '').toString().trim() === gradoActual.toString().trim());
+
+        if (alumnosAfectados.length === 0) {
+            alert("✅ Grado actualizado.");
+            renderizarListaGradosDocente();
+            return;
+        }
+
+        const promesas = alumnosAfectados.map(al => {
+            return firestore.collection("estudiantes_autotronica").doc(al.email.toLowerCase()).update({
+                grado: cleanNuevo
+            });
+        });
+
+        Promise.all(promesas).then(() => {
+            playSound('success');
+            alert(`✅ Grado "${gradoActual}" renombrado exitosamente a "${cleanNuevo}" para los ${alumnosAfectados.length} estudiantes.`);
+            cargarEstudiantesDocente().then(() => renderizarListaGradosDocente());
+        }).catch(err => {
+            alert("Error al actualizar nombre de grado: " + err.message);
+        });
+    }
+
+    function eliminarGradoDocente(gradoNombre) {
+        const alumnosGrado = estudiantesCache.filter(e => (e.grado || '').toString().trim() === gradoNombre.toString().trim());
+        const numAlumnos = alumnosGrado.length;
+
+        const confirmacion = confirm(`⚠️ ADVERTENCIA DE ELIMINACIÓN DE GRADO/GRUPO\n\n¿Estás seguro de que deseas eliminar el grado "${gradoNombre}"?\nEste grupo contiene ${numAlumnos} estudiante(s).\n\nPresiona [Aceptar] para ELIMINAR EL GRADO Y BORRAR SUS ${numAlumnos} ESTUDIANTES de la plataforma.\nPresiona [Cancelar] para abortar.`);
+
+        if (!confirmacion) return;
+
+        const promesas = [];
+
+        alumnosGrado.forEach(al => {
+            promesas.push(firestore.collection("estudiantes_autotronica").doc(al.email.toLowerCase()).delete());
+        });
+
+        promesas.push(firestore.collection("configuracion_grados_autotronica").doc(gradoNombre).delete().catch(() => null));
+
+        Promise.all(promesas).then(() => {
+            playSound('success');
+            alert(`🗑️ El Grado "${gradoNombre}" y sus ${numAlumnos} estudiantes han sido eliminados de la plataforma.`);
+            cargarEstudiantesDocente().then(() => renderizarListaGradosDocente());
+        }).catch(err => {
+            alert("Error al eliminar grado: " + err.message);
+        });
+    }
+
+    function eliminarEstudianteDesdeGestion(email) {
+        if (confirm(`¿Eliminar al estudiante ${email} de la plataforma?`)) {
+            firestore.collection("estudiantes_autotronica").doc(email.toLowerCase()).delete()
+            .then(() => {
+                playSound('success');
+                alert("Estudiante eliminado.");
+                cargarEstudiantesDocente().then(() => renderizarListaGradosDocente());
+            }).catch(err => {
+                alert("Error al eliminar estudiante: " + err.message);
+            });
+        }
     }
 
     // =========================================================================
@@ -5432,7 +6124,7 @@
         const weekSel = document.getElementById('week-select');
         const w = weekSel ? weekSel.value : 1;
 
-        const periodoActual = 'P1';
+        const periodoActual = typeof obtenerPeriodoActivoEstudiante === 'function' ? obtenerPeriodoActivoEstudiante() : 'P1';
         if (estaPeriodoBloqueado(periodoActual)) {
             playSound('error');
             alert(`🔒 Las entregas para este periodo están BLOQUEADAS por el docente.`);
@@ -5462,22 +6154,23 @@
             evidenciaData = { tipo: 'photo', valor: base64 };
         }
 
+        const cleanEmail = user.email.toLowerCase().trim();
         evidenciaData.timestamp = new Date().toISOString();
         evidenciaData.semana = w;
         evidenciaData.nivel = level;
-        evidenciaData.estudianteEmail = user.email;
+        evidenciaData.estudianteEmail = cleanEmail;
         evidenciaData.estudianteNombre = `${user.nombres || ''} ${user.apellidos || ''}`.trim();
         evidenciaData.grado = user.grado || 'N/A';
         evidenciaData.materia = user.materia || 'Autotrónica';
 
-        const docId = `${user.email.toLowerCase()}_s${w}_${level}_${tipo}`;
+        const docId = `${cleanEmail}_s${w}_${level}_${tipo}`;
         if (!user.progress[w]) user.progress[w] = { lvl: 0, lives: 3 };
 
         Promise.all([
             firestore.collection('evidencias_autotronica').doc(docId).set(evidenciaData),
-            firestore.collection('estudiantes_autotronica').doc(user.email).update({
+            firestore.collection('estudiantes_autotronica').doc(cleanEmail).set({
                 [`progress.${w}.evidencia_${level}_${tipo}`]: evidenciaData
-            })
+            }, { merge: true })
         ]).then(() => {
             playSound('success');
 
@@ -5513,7 +6206,7 @@
         const w = weekSel ? weekSel.value : null;
         if (!w) { alert('⚠️ Selecciona primero la semana activa.'); return; }
 
-        const periodoActual = 'P1'; // Periodo por defecto o de filtro activo
+        const periodoActual = typeof obtenerPeriodoActivoEstudiante === 'function' ? obtenerPeriodoActivoEstudiante() : 'P1';
         if (estaPeriodoBloqueado(periodoActual)) {
             playSound('error');
             alert(`🔒 Las entregas para este periodo están BLOQUEADAS por el docente. Comunícate con tu profesor para solicitar habilitación.`);
@@ -5543,9 +6236,11 @@
             evidenciaData = { tipo: 'photo', valor: base64 };
         }
 
+        const cleanEmail = user.email.toLowerCase().trim();
         evidenciaData.timestamp     = new Date().toISOString();
         evidenciaData.semana        = w;
-        evidenciaData.estudianteEmail  = user.email;
+        evidenciaData.nivel         = 'basico';
+        evidenciaData.estudianteEmail  = cleanEmail;
         evidenciaData.estudianteNombre = `${user.nombres || ''} ${user.apellidos || ''}`.trim();
         evidenciaData.grado         = user.grado || 'N/A';
         evidenciaData.materia       = user.materia || 'Autotrónica';
@@ -5554,14 +6249,15 @@
         const btnSend = document.getElementById(tipo === 'url' ? 'ev-url-send-btn' : 'ev-photo-send-btn');
         if (btnSend) { btnSend.disabled = true; btnSend.innerText = '⏳ Enviando...'; }
 
-        const docId = `${user.email.toLowerCase()}_s${w}_${tipo}`;
+        const docId = `${cleanEmail}_s${w}_basico_${tipo}`;
         if (!user.progress[w]) user.progress[w] = { lvl: 0, lives: 3 };
 
         Promise.all([
             firestore.collection('evidencias_autotronica').doc(docId).set(evidenciaData),
-            firestore.collection('estudiantes_autotronica').doc(user.email).update({
+            firestore.collection('estudiantes_autotronica').doc(cleanEmail).set({
+                [`progress.${w}.evidencia_basico_${tipo}`]: evidenciaData,
                 [`progress.${w}.evidencia_${tipo}`]: evidenciaData
-            })
+            }, { merge: true })
         ]).then(() => {
             playSound('success');
             // Marcar botón como "enviado" con cambio de color
@@ -5793,7 +6489,7 @@
         const weekSel = document.getElementById('week-select');
         const w = weekSel ? weekSel.value : 1;
 
-        const periodoActual = 'P1';
+        const periodoActual = typeof obtenerPeriodoActivoEstudiante === 'function' ? obtenerPeriodoActivoEstudiante() : 'P1';
         if (estaPeriodoBloqueado(periodoActual)) {
             playSound('error');
             alert(`🔒 Las entregas para este periodo están BLOQUEADAS por el docente.`);
@@ -5818,22 +6514,23 @@
             evidenciaData = { tipo: 'photo', valor: imgEl.src };
         }
 
+        const cleanEmail = user.email.toLowerCase().trim();
         evidenciaData.timestamp = new Date().toISOString();
         evidenciaData.semana = w;
         evidenciaData.nivel = level;
-        evidenciaData.estudianteEmail = user.email;
+        evidenciaData.estudianteEmail = cleanEmail;
         evidenciaData.estudianteNombre = `${user.nombres || ''} ${user.apellidos || ''}`.trim();
         evidenciaData.grado = user.grado || 'N/A';
         evidenciaData.materia = user.materia || 'Autotrónica';
 
-        const docId = `${user.email.toLowerCase()}_s${w}_${level}_${tipo}`;
+        const docId = `${cleanEmail}_s${w}_${level}_${tipo}`;
         if (!user.progress[w]) user.progress[w] = { lvl: 0, lives: 3 };
 
         Promise.all([
             firestore.collection('evidencias_autotronica').doc(docId).set(evidenciaData),
-            firestore.collection('estudiantes_autotronica').doc(user.email).update({
+            firestore.collection('estudiantes_autotronica').doc(cleanEmail).set({
                 [`progress.${w}.evidencia_${level}_${tipo}`]: evidenciaData
-            })
+            }, { merge: true })
         ]).then(() => {
             playSound('success');
             
@@ -6011,22 +6708,19 @@
             // Renderizar el estado de entrega para las 10 semanas
             for (let w = 1; w <= 10; w++) {
                 // Verificar si la semana está activa por el docente para el grado de este estudiante en este periodo
-                const isWeekActive = clasesHabilitadasG[String(w)] === true;
+                const isWeekActive = (Object.keys(clasesHabilitadasG).length === 0) ? true : (clasesHabilitadasG[String(w)] === true);
 
-                // Si hay filtro de semana activo y no coincide con la semana actual, desvanecer.
-                // Si la semana no está habilitada para el grado en este periodo, desvanecer y desactivar interacción.
+                // Si hay filtro de semana activo y no coincide con la semana actual, reducir opacidad
                 let styleStr = '';
                 if (filtroSemana && String(filtroSemana) !== String(w)) {
-                    styleStr = 'opacity: 0.15;';
-                } else if (!isWeekActive) {
-                    styleStr = 'opacity: 0.12; filter: grayscale(100%); pointer-events: none;';
+                    styleStr = 'opacity: 0.2;';
                 }
 
                 // Buscar evidencias y progreso del estudiante para esta semana
-                const evs = todasLasEvidencias.filter(e => (e.estudianteEmail || '').toLowerCase() === studentEmail && String(e.semana) === String(w));
+                const evs = todasLasEvidencias.filter(e => (e.estudianteEmail || '').toLowerCase().trim() === studentEmail && String(e.semana) === String(w));
                 const progressW = (est.progress && est.progress[w]) ? est.progress[w] : {};
                 
-                const tieneBasico = evs.some(e => e.nivel === 'basico') || progressW.code_completed_basico || progressW.evidencia_basico_url || progressW.evidencia_basico_photo;
+                const tieneBasico = evs.some(e => (e.nivel === 'basico' || !e.nivel)) || progressW.code_completed_basico || progressW.evidencia_basico_url || progressW.evidencia_basico_photo || progressW.evidencia_url || progressW.evidencia_photo;
                 const tieneAlto = evs.some(e => e.nivel === 'alto') || progressW.code_completed_alto || progressW.evidencia_alto_url || progressW.evidencia_alto_photo;
                 const tieneSuperior = evs.some(e => e.nivel === 'superior') || progressW.code_completed_superior || progressW.evidencia_superior_url || progressW.evidencia_superior_photo;
                 
@@ -6070,7 +6764,7 @@
         if (titulo) titulo.innerText = `🔍 Calificar y Revisar: ${est.nombres} — Semana ${semana}`;
 
         // Buscar evidencias de este estudiante para esta semana
-        const evs = todasLasEvidencias.filter(e => (e.estudianteEmail || '').toLowerCase() === email.toLowerCase() && String(e.semana) === String(semana));
+        const evs = todasLasEvidencias.filter(e => (e.estudianteEmail || '').toLowerCase().trim() === email.toLowerCase().trim() && String(e.semana) === String(semana));
 
         // Buscar nota actual del Hacer en calificaciones
         const periodoFilter = document.getElementById('calif-periodo-filter') ? document.getElementById('calif-periodo-filter').value : 'p1';
@@ -6102,14 +6796,15 @@
             // 1. Lógica de Código
             const codeCompleted = !!progressSemana[`code_completed_${lvl}`];
             const codeTime = progressSemana[`code_completed_time_${lvl}`];
+            const savedCode = progressSemana[`code_${lvl}`] || '';
             const codeTimeStr = codeTime ? new Date(codeTime).toLocaleString('es-CO') : (codeCompleted ? 'Completado (Sin fecha registrada)' : 'Pendiente');
 
             // 2. URL
-            const urlEv = progressSemana[`evidencia_${lvl}_url`];
+            const urlEv = progressSemana[`evidencia_${lvl}_url`] || (lvl === 'basico' ? (progressSemana[`evidencia_url`] || progressSemana[`evidencia_basico_url`]) : null) || evs.find(e => (e.nivel === lvl || (!e.nivel && lvl === 'basico')) && e.tipo === 'url');
             const urlTimeStr = (urlEv && urlEv.timestamp) ? new Date(urlEv.timestamp).toLocaleString('es-CO') : 'No enviado';
 
             // 3. Foto
-            const photoEv = progressSemana[`evidencia_${lvl}_photo`];
+            const photoEv = progressSemana[`evidencia_${lvl}_photo`] || (lvl === 'basico' ? (progressSemana[`evidencia_photo`] || progressSemana[`evidencia_basico_photo`]) : null) || evs.find(e => (e.nivel === lvl || (!e.nivel && lvl === 'basico')) && e.tipo === 'photo');
             const photoTimeStr = (photoEv && photoEv.timestamp) ? new Date(photoEv.timestamp).toLocaleString('es-CO') : 'No enviado';
 
             mediaHtml += `
@@ -6117,9 +6812,17 @@
                     <h6 class="text-${cfgColor} fw-bold mb-2">${cfgName}</h6>
                     
                     <div class="d-flex flex-column gap-2" style="font-size:0.82rem;">
-                        <div class="d-flex align-items-center justify-content-between p-2 rounded bg-dark">
-                            <span>🔌 <b>Lógica Eléctrica (Flasheo):</b></span>
-                            <span class="badge ${codeCompleted ? 'bg-success text-white' : 'bg-secondary text-muted'}">${codeCompleted ? '✅ ' + codeTimeStr : '❌ ' + codeTimeStr}</span>
+                        <div class="d-flex flex-column gap-1 p-2 rounded bg-dark">
+                            <div class="d-flex align-items-center justify-content-between">
+                                <span>🔌 <b>Lógica Eléctrica (Flasheo ECU):</b></span>
+                                <span class="badge ${codeCompleted ? 'bg-success text-white' : 'bg-secondary text-muted'}">${codeCompleted ? '✅ ' + codeTimeStr : '❌ ' + codeTimeStr}</span>
+                            </div>
+                            ${savedCode ? `
+                                <details class="mt-1">
+                                    <summary class="text-info fw-bold" style="cursor:pointer; font-size:0.78rem;">💻 Ver Código Enviado por el Estudiante</summary>
+                                    <pre class="mt-2 p-2 rounded bg-black border border-secondary text-success font-monospace mb-0" style="font-size:0.75rem; white-space:pre-wrap; max-height:160px; overflow-y:auto;">${savedCode.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</pre>
+                                </details>
+                            ` : ''}
                         </div>
                         
                         <div class="d-flex flex-column gap-1 p-2 rounded bg-dark">
@@ -6271,33 +6974,81 @@ function guardarNotaEvidenciaRapida(email, inputId) {
             return;
         }
 
-        const est = estudiantesCache.find(e => e.email.toLowerCase() === email.toLowerCase());
+        const cleanEmail = (email || '').toLowerCase().trim();
+        const est = estudiantesCache.find(e => e.email.toLowerCase().trim() === cleanEmail);
         if (!est) {
             alert("❌ Estudiante no encontrado en caché.");
             return;
         }
 
         const promesas = [];
+
+        // 1. Borrar evidencias de la colección evidencias_autotronica por consulta de estudiante
+        promesas.push(
+            Promise.resolve().then(() => {
+                return firestore.collection('evidencias_autotronica')
+                    .where('estudianteEmail', '==', cleanEmail)
+                    .get()
+                    .then(snap => {
+                        const batchProms = [];
+                        snap.forEach(doc => {
+                            const d = doc.data();
+                            if (String(d.semana) === String(semana) || doc.id.includes(`_s${semana}_`) || doc.id.includes(`_${semana}_`)) {
+                                batchProms.push(doc.ref.delete().catch(() => null));
+                            }
+                        });
+                        return Promise.all(batchProms);
+                    });
+            }).catch(() => null)
+        );
+
+        // Borrar por IDs estáticos posibles de evidencias y códigos ECU
         const levels = ['basico', 'alto', 'superior'];
         const tipos = ['url', 'photo'];
-        
         levels.forEach(lvl => {
             tipos.forEach(tipo => {
-                const docId = `${email.toLowerCase()}_s${semana}_${lvl}_${tipo}`;
-                promesas.push(
-                    firestore.collection('evidencias_autotronica').doc(docId).delete().catch(() => null)
-                );
+                const docId1 = `${cleanEmail}_s${semana}_${lvl}_${tipo}`;
+                const docId2 = `${cleanEmail}_s${semana}_${tipo}`;
+                const docId3 = `${cleanEmail}_${semana}_${lvl}_${tipo}`;
+                promesas.push(Promise.resolve().then(() => firestore.collection('evidencias_autotronica').doc(docId1).delete()).catch(() => null));
+                promesas.push(Promise.resolve().then(() => firestore.collection('evidencias_autotronica').doc(docId2).delete()).catch(() => null));
+                promesas.push(Promise.resolve().then(() => firestore.collection('evidencias_autotronica').doc(docId3).delete()).catch(() => null));
             });
+            const codeDocId = `${cleanEmail}_s${semana}_${lvl}`;
+            promesas.push(Promise.resolve().then(() => firestore.collection('codigos_ecu_autotronica').doc(codeDocId).delete()).catch(() => null));
         });
 
-        if (est.progress && est.progress[semana]) {
+        // 2. Limpiar progreso local del objeto estudiante
+        if (est.progress) {
             delete est.progress[semana];
+            delete est.progress[String(semana)];
         }
 
+        // Limpiar lista de evidencias en memoria para renderizado inmediato
+        todasLasEvidencias = todasLasEvidencias.filter(e => {
+            const isThisStudent = (e.estudianteEmail || '').toLowerCase().trim() === cleanEmail;
+            const isThisWeek = String(e.semana) === String(semana) || (e.docId && (e.docId.includes(`_s${semana}_`) || e.docId.includes(`_${semana}_`)));
+            return !(isThisStudent && isThisWeek);
+        });
+
+        // 3. Borrar la propiedad de la semana usando FieldValue.delete() para que Firestore no haga merge de los datos viejos
         promesas.push(
-            firestore.collection('estudiantes_autotronica').doc(email.toLowerCase()).set({
-                progress: est.progress || {}
-            }, { merge: true }).catch(() => null)
+            Promise.resolve().then(() => {
+                const deleteFieldObj = {};
+                deleteFieldObj[`progress.${semana}`] = firebase.firestore.FieldValue.delete();
+                deleteFieldObj[`progress.${String(semana)}`] = firebase.firestore.FieldValue.delete();
+                
+                return firestore.collection('estudiantes_autotronica').doc(cleanEmail).update(deleteFieldObj)
+                    .catch(() => {
+                        const cleanProgress = JSON.parse(JSON.stringify(est.progress || {}));
+                        return firestore.collection('estudiantes_autotronica').doc(cleanEmail).set({
+                            progress: cleanProgress
+                        });
+                    });
+            }).catch(err => {
+                console.warn("Aviso al eliminar campo en Firestore:", err);
+                return null;
+            })
         );
 
         Promise.all(promesas).then(() => {
@@ -6309,7 +7060,7 @@ function guardarNotaEvidenciaRapida(email, inputId) {
             cargarEstudiantesDocente();
         }).catch(err => {
             playSound('error');
-            alert("Error al reiniciar progreso: " + err.message);
+            alert("Error al reiniciar progreso: " + (err ? err.message : "Desconocido"));
         });
     }
 
@@ -6360,35 +7111,48 @@ function guardarNotaEvidenciaRapida(email, inputId) {
         const tiposEv = ['url', 'photo'];
 
         estudiantesFiltrados.forEach(est => {
-            const email = (est.email || '').toLowerCase();
+            const email = (est.email || '').toLowerCase().trim();
             if (!email) return;
 
             if (tipo === 'completo') {
                 levels.forEach(lvl => {
                     tiposEv.forEach(tEv => {
-                        const docId = `${email}_s${semana}_${lvl}_${tEv}`;
-                        promesas.push(
-                            firestore.collection('evidencias_autotronica').doc(docId).delete().catch(() => null)
-                        );
+                        const docId1 = `${email}_s${semana}_${lvl}_${tEv}`;
+                        const docId2 = `${email}_s${semana}_${tEv}`;
+                        promesas.push(Promise.resolve().then(() => firestore.collection('evidencias_autotronica').doc(docId1).delete()).catch(() => null));
+                        promesas.push(Promise.resolve().then(() => firestore.collection('evidencias_autotronica').doc(docId2).delete()).catch(() => null));
                     });
+                    const codeDocId = `${email}_s${semana}_${lvl}`;
+                    promesas.push(Promise.resolve().then(() => firestore.collection('codigos_ecu_autotronica').doc(codeDocId).delete()).catch(() => null));
                 });
 
-                if (est.progress && est.progress[semana]) {
+                if (est.progress) {
                     delete est.progress[semana];
+                    delete est.progress[String(semana)];
                 }
+
+                const deleteFieldObj = {};
+                deleteFieldObj[`progress.${semana}`] = firebase.firestore.FieldValue.delete();
+                deleteFieldObj[`progress.${String(semana)}`] = firebase.firestore.FieldValue.delete();
+                
                 promesas.push(
-                    firestore.collection('estudiantes_autotronica').doc(email).set({
-                        progress: est.progress || {}
-                    }, { merge: true }).catch(() => null)
+                    Promise.resolve().then(() => {
+                        return firestore.collection('estudiantes_autotronica').doc(email).update(deleteFieldObj)
+                            .catch(() => {
+                                const cleanProgress = JSON.parse(JSON.stringify(est.progress || {}));
+                                return firestore.collection('estudiantes_autotronica').doc(email).set({ progress: cleanProgress });
+                            });
+                    }).catch(() => null)
                 );
             } else {
                 if (!est.progress) est.progress = {};
                 est.progress[semana] = { lvl: 0, lives: 3 };
                 
+                const cleanProgress = JSON.parse(JSON.stringify(est.progress));
                 promesas.push(
-                    firestore.collection('estudiantes_autotronica').doc(email).set({
-                        progress: est.progress
-                    }, { merge: true }).catch(() => null)
+                    Promise.resolve().then(() => firestore.collection('estudiantes_autotronica').doc(email).set({
+                        progress: cleanProgress
+                    }, { merge: true })).catch(() => null)
                 );
             }
         });
@@ -6406,7 +7170,7 @@ function guardarNotaEvidenciaRapida(email, inputId) {
             cargarEstudiantesDocente();
         }).catch(err => {
             playSound('error');
-            alert("Error al realizar el reinicio masivo: " + err.message);
+            alert("Error al realizar el reinicio masivo: " + (err ? err.message : "Desconocido"));
         });
     }
 
@@ -6877,14 +7641,17 @@ function guardarNotaEvidenciaRapida(email, inputId) {
         if (!configuracionAcademica) return { notaFinal: 1.0, detalleSemanas: [] };
 
         const comps = configuracionAcademica.componentes || { saber: 30, hacer: 40, ser: 30 };
-        
+        const cleanEmail = (estudiante.email || '').toLowerCase().trim();
+        const pSel = periodoOpcional || (document.getElementById('calif-periodo-filter') ? document.getElementById('calif-periodo-filter').value : 'p1');
+        const currentPeriod = (pSel || 'p1').toLowerCase();
+        const califKey = `${cleanEmail}_${currentPeriod}`;
+        const califObj = calificacionesCache[califKey] || {};
+
         let clasesHabilitadas = {};
         if (user && user.rol === "estudiante") {
             clasesHabilitadas = clasesActivasEstudiante;
         } else {
-            const pSel = periodoOpcional || (document.getElementById('calif-periodo-filter') ? document.getElementById('calif-periodo-filter').value : 'P1');
-            const currentPeriod = (pSel || 'P1').toUpperCase();
-            const keyPeriodo = `${estudiante.grado || ''}_${currentPeriod}`;
+            const keyPeriodo = `${estudiante.grado || ''}_${currentPeriod.toUpperCase()}`;
             clasesHabilitadas = clasesGradosCache[keyPeriodo] || clasesGradosCache[estudiante.grado] || {};
         }
 
@@ -6899,11 +7666,25 @@ function guardarNotaEvidenciaRapida(email, inputId) {
                 const prog = studentProgress(estudiante, i);
                 
                 // Nota básica (Saber)
-                const notaSaber = prog.lvl >= 1 ? 5.0 : 1.0;
+                let notaSaber = typeof califObj.saber === 'number' ? califObj.saber : (prog.lvl >= 1 ? 5.0 : 1.0);
+                
                 // Nota avanzada (Hacer)
-                const notaHacer = prog.lvl >= 2 ? 5.0 : 1.0;
+                let notaHacer = typeof califObj.hacer === 'number' ? califObj.hacer : (prog.lvl >= 2 ? 5.0 : 1.0);
+                
                 // Nota superior (Ser)
-                const notaSer = prog.lvl >= 3 ? 5.0 : 1.0;
+                let notaSer = 1.0;
+                if (typeof califObj.ser === 'number') {
+                    notaSer = califObj.ser;
+                } else {
+                    const serVals = [];
+                    if (typeof califObj.ser_auto === 'number') serVals.push(califObj.ser_auto);
+                    if (typeof califObj.ser_coe === 'number') serVals.push(califObj.ser_coe);
+                    if (serVals.length > 0) {
+                        notaSer = serVals.reduce((a, b) => a + b, 0) / serVals.length;
+                    } else {
+                        notaSer = prog.lvl >= 3 ? 5.0 : 1.0;
+                    }
+                }
 
                 const notaSemana = (
                     (notaSaber * comps.saber) +
@@ -7058,10 +7839,10 @@ function guardarNotaEvidenciaRapida(email, inputId) {
     // Interceptar cargas para refrescar dashboards
     const originalCargarEstudiantes = cargarEstudiantesDocente;
     cargarEstudiantesDocente = function() {
-        return originalCargarEstudiantes().then(() => {
-            actualizarKPIsDashboards();
+        return Promise.resolve().then(() => originalCargarEstudiantes()).then(() => {
+            if (typeof actualizarKPIsDashboards === 'function') actualizarKPIsDashboards();
         }).catch(e => {
-            actualizarKPIsDashboards();
+            if (typeof actualizarKPIsDashboards === 'function') actualizarKPIsDashboards();
         });
     };
 
@@ -7241,36 +8022,28 @@ function guardarNotaEvidenciaRapida(email, inputId) {
         const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
         const w = doc.internal.pageSize.getWidth(); const h = doc.internal.pageSize.getHeight();
 
+        const calc = calcularNotaPeriodoEstudiante(user);
         const comps = configuracionAcademica.componentes || { saber: 30, hacer: 40, ser: 30 };
-        const clasesHabilitadas = user.rol === "estudiante" ? clasesActivasEstudiante : (clasesGradosCache[user.grado] || {});
-
+        
         let sumatoriaSaber = 0;
         let sumatoriaHacer = 0;
         let sumatoriaSer = 0;
         let activeWeeksCount = 0;
 
-        for (let i = 1; i <= 10; i++) {
-            const isWeekActive = clasesHabilitadas[String(i)] !== false;
-            if (isWeekActive) {
+        calc.detalleSemanas.forEach(week => {
+            if (week.activa) {
                 activeWeeksCount++;
-                const prog = user.progress[String(i)] || user.progress[i] || { lvl: 0 };
-                
-                sumatoriaSaber += prog.lvl >= 1 ? 5.0 : 1.0;
-                sumatoriaHacer += prog.lvl >= 2 ? 5.0 : 1.0;
-                sumatoriaSer += prog.lvl >= 3 ? 5.0 : 1.0;
+                sumatoriaSaber += week.saber;
+                sumatoriaHacer += week.hacer;
+                sumatoriaSer += week.ser;
             }
-        }
+        });
 
         const promSaber = activeWeeksCount > 0 ? (sumatoriaSaber / activeWeeksCount) : 1.0;
         const promHacer = activeWeeksCount > 0 ? (sumatoriaHacer / activeWeeksCount) : 1.0;
         const promSer = activeWeeksCount > 0 ? (sumatoriaSer / activeWeeksCount) : 1.0;
 
-        const notaFinalPeriodo = (
-            (promSaber * comps.saber) +
-            (promHacer * comps.hacer) +
-            (promSer * comps.ser)
-        ) / 100;
-        
+        const notaFinalPeriodo = calc.notaFinal;
         const notaFinalPeriodoRedondeada = parseFloat(notaFinalPeriodo.toFixed(2));
         const isApproved = notaFinalPeriodoRedondeada >= 3.0;
 
